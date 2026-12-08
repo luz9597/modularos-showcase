@@ -51,7 +51,8 @@ begin
     'outbound_messages:tenant_id', 'appointments:tenant_id', 'booking_turns:tenant_id', 'ai_decisions:tenant_id',
     'audit_events:tenant_id', 'routing_events:tenant_id', 'candidates:tenant_id', 'questions:tenant_id',
     'question_versions:tenant_id', 'interview_templates:tenant_id', 'template_items:tenant_id',
-    'interviews:tenant_id', 'interview_questions:tenant_id', 'interview_answers:tenant_id'] loop
+    'interviews:tenant_id', 'interview_questions:tenant_id', 'interview_answers:tenant_id',
+    'packages:tenant_id', 'galleries:tenant_id', 'gallery_photos:tenant_id'] loop
     return query execute format('select %L::text, count(*) from public.%I where %I = any ($1)',
       split_part(t, ':', 1), split_part(t, ':', 1), split_part(t, ':', 2)) using p_tenants;
   end loop;

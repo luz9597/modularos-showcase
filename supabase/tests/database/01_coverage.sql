@@ -21,10 +21,11 @@ select is_empty(
      where grantee in ('authenticated', 'service_role') and table_schema = 'private' $$,
   'no client role can touch the private schema');
 
-select is_empty(
+select set_eq(
   $$ select n.nspname || '.' || p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $$,
-  'anon cannot execute any public or app function');
+  array['public.gallery_view', 'public.gallery_select', 'public.gallery_confirm'],
+  'anon can execute only the three gallery token functions');
 
 select is_empty(
   $$ select n.nspname || '.' || p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -37,7 +38,8 @@ select set_eq(
      where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
        and p.proname not like '\_%' $$,
   array['simulate_inbound', 'provision_sandbox', 'reset_sandbox', 'rls_coverage', 'withdraw_slot',
-        'create_question', 'publish_question_version', 'start_interview', 'record_answer', 'complete_interview'],
+        'create_question', 'publish_question_version', 'start_interview', 'record_answer', 'complete_interview',
+        'gallery_view', 'gallery_select', 'gallery_confirm', 'issue_gallery_link', 'run_gallery_reminders'],
   'authenticated can call exactly the documented public functions');
 
 select * from finish();
