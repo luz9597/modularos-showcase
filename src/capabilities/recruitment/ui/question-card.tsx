@@ -76,9 +76,9 @@ export function QuestionCard({
         ) : null}
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-sm">{current.prompt}</p>
+        <p className="max-w-3xl text-sm">{current.prompt}</p>
         {current.guidance ? (
-          <p className="text-xs text-muted-foreground">Guidance: {current.guidance}</p>
+          <p className="max-w-3xl text-xs text-muted-foreground">Guidance: {current.guidance}</p>
         ) : null}
       </div>
       <div className="flex flex-col gap-2">
