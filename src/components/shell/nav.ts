@@ -118,7 +118,7 @@ export const NAV_SECTIONS: NavSectionDefinition[] = [
         label: "Reuse",
         icon: RecycleIcon,
         href: (s) => `/w/${s}/lab/reuse`,
-        built: false,
+        built: true,
       },
       {
         key: "evidence",
