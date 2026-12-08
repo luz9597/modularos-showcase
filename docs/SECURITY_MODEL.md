@@ -52,7 +52,7 @@ Assets to protect: other visitors' sandboxes, the reference sandbox, privileged 
 ## Demo controls
 
 - Anonymous sign-in with platform rate limits. CAPTCHA (Turnstile or hCaptcha through Supabase Auth) is an option if abuse appears.
-- Per sandbox: 24 h TTL, at most 500 inbound messages, 3 onboarded businesses, 20 live AI calls per day. Global: at most 300 active sandboxes. Exceeding a cap raises `MO010` and the UI explains it.
+- Per sandbox: 24 h TTL, at most 500 inbound messages, 3 onboarded businesses, 20 live AI calls per day. Recruitment per business: 60 writes a minute, at most 60 questions, 400 question versions and 100 interviews. Global: at most 300 active sandboxes. Exceeding a cap raises `MO010` and the UI explains it.
 - Fixed-window rate limits in `private.rate_limits`, checked inside the SQL functions the Edge Functions call.
 - Live model calls are off by default in the public deployment and are clearly labelled when on.
 

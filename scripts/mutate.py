@@ -95,6 +95,11 @@ MUTATIONS = [
      lambda: patch_function("app.queue_outbound(public.booking_requests,text,public.slots,uuid,boolean)",
                             "app.render(p_request.tenant_id, p_template, p_slot),",
                             "app.render(p_request.tenant_id, p_template, p_slot) || ' Free upgrade if you book now!',")),
+    ("recruitment writes not rate limited",
+     lambda: patch_function("app.assert_writer(uuid)",
+                            "perform app.hit_rate_limit('recruitment:' || p_tenant_id, 60, interval '1 minute');", "")),
+    ("no cap on questions per business",
+     lambda: "drop trigger questions_row_cap on public.questions;"),
 ]
 
 
@@ -103,8 +108,10 @@ def reset():
 
 
 def main():
+    # Optional filter: substrings of mutation names, e.g. `mutate.py "rate limit" cap`.
+    selected = [m for m in MUTATIONS if not sys.argv[1:] or any(a in m[0] for a in sys.argv[1:])]
     survived = []
-    for name, make in MUTATIONS:
+    for name, make in selected:
         psql(make())
         res = subprocess.run([os.path.join(ROOT, "scripts/test-db.sh")], cwd=ROOT, capture_output=True, text=True)
         killed = res.returncode != 0
@@ -115,7 +122,7 @@ def main():
         if not killed:
             survived.append(name)
         reset()
-    print(f"\n{len(MUTATIONS) - len(survived)}/{len(MUTATIONS)} mutations caught")
+    print(f"\n{len(selected) - len(survived)}/{len(selected)} mutations caught")
     sys.exit(1 if survived else 0)
 
 

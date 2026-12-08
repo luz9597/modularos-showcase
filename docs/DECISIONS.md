@@ -72,4 +72,11 @@ A booking is created only by the Confirm button (an interactive reply id the ser
 When the output is blocked or malformed, the server offers the earliest eligible slot (or the no-slots message) and records `server_fallback` in the validation list. The customer always gets a valid answer; the model's text never reaches them.
 
 ## D024 Mutation check as part of the suite
-`scripts/mutate.py` disables 14 guards one at a time (policies, composite FK, dedup key, each check in `booking_apply_decision`, the offer trigger, both claim re-checks, append-only, template rendering). Each must turn the suite red. Result on 2026-12-08: 14 of 14 caught.
+`scripts/mutate.py` disables 14 guards one at a time (policies, composite FK, dedup key, each check in `booking_apply_decision`, the offer trigger, both claim re-checks, append-only, template rendering). Each must turn the suite red. Result on 2026-12-08: 14 of 14 caught; with the P2 and P3 guards 23 of 23, and 25 of 25 after D025. `mutate.py <substring>` runs a subset.
+
+## D025 Recruitment writes are bounded per business
+Found while building the recruitment UI: `create_question`, `publish_question_version` and `start_interview` had no quota, so a visitor could grow a sandbox without bound until expiry. `app.assert_writer` now applies a 60 per minute limit per business, and insert triggers cap questions (60), question versions (400) and interviews (100) per business, all raising `MO010`. The caps count rows without a lock, so two concurrent inserts can pass by one each; they bound a demo sandbox and are not invariants. Covered by `08_limits.sql` and two mutations.
+
+## D026 The Integrity Lab reports the layer that actually refused
+A visitor's direct `UPDATE` of a question version is refused by table privileges (`42501`) before the `MO006` trigger runs. The lab shows that code and names the privilege layer, re-reads the row to show it is unchanged, and states that the trigger is a second layer covered by pgTAP. It does not claim to have run the trigger.
+
