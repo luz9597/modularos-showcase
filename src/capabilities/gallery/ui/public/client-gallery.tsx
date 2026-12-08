@@ -291,7 +291,7 @@ export function ClientGallery({
             tabIndex={-1}
             role="status"
             data-testid="confirmed-banner"
-            className="mx-3 flex items-start gap-3 rounded-xl border bg-card p-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 md:mx-6"
+            className="mx-3 flex items-start gap-3 rounded-xl border bg-card p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring md:mx-6"
           >
             <CircleCheckIcon aria-hidden className="mt-0.5 size-5 shrink-0 text-success" />
             <div className="flex flex-col gap-0.5">
@@ -318,7 +318,7 @@ export function ClientGallery({
                     else tileRefs.current.delete(photo.id);
                   }}
                   onClick={() => setViewerIndex(i)}
-                  className="absolute inset-0 block size-full scroll-mt-16 scroll-mb-24 outline-none focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring"
+                  className="absolute inset-0 block size-full scroll-mt-16 scroll-mb-24 outline-none focus-visible:outline-solid focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring focus-visible:ring-[5px] focus-visible:ring-white focus-visible:ring-inset"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from private storage; fixed aspect box, no optimizer */}
                   <img
@@ -390,7 +390,7 @@ export function ClientGallery({
                 data-testid="selection-hint"
                 className={cn("text-xs", notice?.tone === "error" ? "text-danger" : "text-muted-foreground")}
               >
-                {notice?.text ?? (atLimit ? LIMIT_TEXT : "Tap the circle on a photo to choose it")}
+                {notice?.text ?? (atLimit ? LIMIT_TEXT : "Use the circle on a photo to choose it")}
               </p>
             </div>
             <Button
