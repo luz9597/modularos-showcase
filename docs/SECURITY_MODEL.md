@@ -47,6 +47,7 @@ Assets to protect: other visitors' sandboxes, the reference sandbox, privileged 
 - **Service role** exists only as an Edge Function secret. It bypasses RLS, so every function using it scopes by a sandbox derived from the verified JWT or by a verified token, and composite FKs plus triggers still bind it.
 - **SECURITY DEFINER functions** set `search_path = ''`, check membership or token scope as their first statement, and have `execute` revoked from `public` and `anon` except the gallery token functions.
 - **lab_runner** can only become `authenticated`. Probes are a fixed list. Every probe runs inside a transaction that is rolled back.
+  Residual risk: a leaked `lab_runner` password lets its holder set any claims after becoming `authenticated`, which is impersonation of any user. Mitigations: the password exists only in function secrets, the role has a 3 s statement timeout, and `lab-probe` accepts only personas and businesses returned by `lab_personas()` for the caller's own JWT.
 - **Next.js on Vercel** holds no privileged key. A compromised Vercel environment exposes only the publishable key.
 
 ## Demo controls

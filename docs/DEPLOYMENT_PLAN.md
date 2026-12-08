@@ -23,7 +23,8 @@ Names only. Values never enter the repository.
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Vercel, `.env.local` | yes |
 | `WHATSAPP_APP_SECRET` | Supabase function secrets | no |
 | `WHATSAPP_VERIFY_TOKEN` | Supabase function secrets | no |
-| `LAB_RUNNER_DB_URL` | Supabase function secrets | no |
+| `LAB_DB_URL` | Supabase function secrets (pooler URL with the `lab_runner` user) | no |
+| `LAB_RUNNER_PASSWORD` | set on the role with `scripts/set-lab-runner-password.sh`, never in a migration | no |
 | `OPENAI_API_KEY` | Supabase function secrets (optional) | no |
 | `OPENAI_MODEL` | Supabase function secrets (optional) | no |
 | `LIVE_AI_ENABLED` | Supabase function secrets | no |

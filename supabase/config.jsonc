@@ -501,6 +501,8 @@
     "whatsapp-webhook": { "verify_jwt": false },
     "demo-inbound": { "verify_jwt": true },
     // Public gallery links: the token is the credential, checked in SQL on every call.
-    "gallery-access": { "verify_jwt": false }
+    "gallery-access": { "verify_jwt": false },
+    // Isolation Lab probes: the caller's JWT picks the sandbox; probes run as lab_runner.
+    "lab-probe": { "verify_jwt": true }
   }
 }
