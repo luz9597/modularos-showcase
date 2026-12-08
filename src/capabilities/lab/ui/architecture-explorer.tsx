@@ -33,7 +33,7 @@ export function ArchitectureExplorer() {
           A capability reads another capability&apos;s tables only through its SQL functions or views. Table and
           function names are the ones in the migrations.
         </p>
-        <ul className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
           {CAPABILITIES.map((c) => (
             <CapabilityCard key={c.key} capability={c} />
           ))}
@@ -41,7 +41,7 @@ export function ArchitectureExplorer() {
       </Section>
 
       <Section id="lifecycles" title="Request lifecycles">
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {LIFECYCLES.map((l) => (
             <article
               key={l.key}
@@ -78,7 +78,7 @@ export function ArchitectureExplorer() {
             <li
               key={inv.id}
               data-invariant={inv.id}
-              className="grid gap-2 px-4 py-3 text-sm md:grid-cols-[3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-4"
+              className="grid grid-cols-1 gap-2 px-4 py-3 text-sm md:grid-cols-[3rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-4"
             >
               <span className="font-mono text-xs font-semibold">{inv.id}</span>
               <span>{inv.statement}</span>

@@ -71,7 +71,7 @@ export function LiveProbes({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-3 rounded-xl border bg-card p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
+      <div className="grid grid-cols-1 gap-3 rounded-xl border bg-card p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end">
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor={`${ids}-persona`} className="text-xs font-medium text-muted-foreground">
             Run as staff persona
@@ -112,10 +112,12 @@ export function LiveProbes({
         </Button>
         <p className="flex items-start gap-2 text-xs text-muted-foreground md:col-span-3">
           <Undo2Icon aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-          Each probe runs in its own transaction on a connection logged in as{" "}
-          <code className="font-mono">lab_runner</code>, switches to the{" "}
-          <code className="font-mono">authenticated</code> role with the persona&apos;s claims, runs one
-          fixed statement and is rolled back. Nothing a probe does is kept.
+          <span className="min-w-0">
+            Each probe runs in its own transaction on a connection logged in as{" "}
+            <code className="font-mono">lab_runner</code>, switches to the{" "}
+            <code className="font-mono">authenticated</code> role with the persona&apos;s claims, runs one
+            fixed statement and is rolled back. Nothing a probe does is kept.
+          </span>
         </p>
       </div>
 
@@ -231,18 +233,18 @@ function ProbeCard({ result }: { result: ProbeOutcome }) {
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <VerdictBadge verdict={result.verdict} />
-        <h3 className="min-w-0 flex-1 text-sm font-medium">{result.label}</h3>
-        <span className="flex items-center gap-2">
+        <h3 className="order-last w-full min-w-0 text-sm font-medium sm:order-none sm:w-auto sm:flex-1">{result.label}</h3>
+        <span className="ml-auto flex items-center gap-2 sm:ml-0">
           <span className="rounded-md border px-1.5 text-[0.6875rem] text-muted-foreground uppercase">
             {result.kind}
           </span>
           <LayerBadge layer={result.layer} />
         </span>
       </div>
-      <pre className="overflow-x-auto rounded-md bg-muted px-2 py-1.5 font-mono text-xs">
+      <pre className="rounded-md bg-muted px-2 py-1.5 font-mono text-xs whitespace-pre-wrap break-words">
         <code>{result.statement}</code>
       </pre>
-      <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm xl:grid-cols-4">
         {facts.map((f) => (
           <div key={f.label} className="flex flex-col gap-0.5">
             <dt className="text-xs text-muted-foreground">{f.label}</dt>
