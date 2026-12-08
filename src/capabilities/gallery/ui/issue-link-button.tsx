@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { CopyIcon, ExternalLinkIcon, LinkIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -18,7 +18,8 @@ import { issueGalleryLink } from "../server/actions";
 
 /**
  * Issues a new client link and shows it once. The raw token lives only in this
- * component's state; closing the dialog forgets it.
+ * component's state; closing the dialog forgets it. The dialog has no trigger of its own
+ * (it opens when the server answers), so focus is handed back to the button on close.
  */
 export function IssueLinkButton({
   galleryId,
@@ -32,6 +33,7 @@ export function IssueLinkButton({
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const button = useRef<HTMLButtonElement>(null);
 
   function issue() {
     setError(null);
@@ -58,6 +60,7 @@ export function IssueLinkButton({
   return (
     <div className="flex flex-col gap-1.5">
       <Button
+        ref={button}
         variant="outline"
         onClick={issue}
         disabled={pending}
@@ -74,7 +77,13 @@ export function IssueLinkButton({
       ) : null}
 
       <Dialog open={url !== null} onOpenChange={(open) => !open && setUrl(null)}>
-        <DialogContent className="sm:max-w-lg">
+        <DialogContent
+          className="sm:max-w-lg"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            button.current?.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>Client link for {galleryTitle}</DialogTitle>
             <DialogDescription>
@@ -91,7 +100,7 @@ export function IssueLinkButton({
             readOnly
             value={url ?? ""}
             onFocus={(e) => e.currentTarget.select()}
-            className="h-11 w-full min-w-0 rounded-lg border border-input bg-muted px-2.5 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 md:h-9"
+            className="h-11 w-full min-w-0 rounded-lg border border-input bg-muted px-2.5 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring md:h-9"
           />
           {expired ? (
             <p className="text-xs text-muted-foreground">
