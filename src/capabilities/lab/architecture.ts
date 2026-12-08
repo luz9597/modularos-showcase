@@ -38,7 +38,7 @@ export const CAPABILITIES: CapabilityInfo[] = [
       { name: "app.can_write", note: "write check used by API functions" },
     ],
     edgeFunctions: [],
-    routes: ["/", "/w/[tenant]"],
+    routes: ["/", "/w/[tenant]", "/w/[tenant]/settings", "/w/[tenant]/lab/reuse"],
   },
   {
     key: "messaging",

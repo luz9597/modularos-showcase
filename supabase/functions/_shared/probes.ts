@@ -118,7 +118,7 @@ export function classifyRead(p: ProbeDefinition, raw: RawRead): ProbeOutcome {
     return { ...base, ...errorVerdict(raw.error) };
   }
   if ((raw.persona_rows ?? 0) > 0) {
-    return { ...base, verdict: "leak", layer: "None", explanation: `The persona saw ${raw.persona_rows} rows of another business.` };
+    return { ...base, verdict: "leak", layer: "None", explanation: `The persona saw ${raw.persona_rows} ${raw.persona_rows === 1 ? "row" : "rows"} of another business.` };
   }
   if (!raw.existing) {
     return {
@@ -128,7 +128,7 @@ export function classifyRead(p: ProbeDefinition, raw: RawRead): ProbeOutcome {
   }
   return {
     ...base, verdict: "blocked", layer: "Row level security",
-    explanation: `${raw.existing} rows exist and the persona saw none. The policy filters rows to the businesses it is a member of.`,
+    explanation: `${raw.existing} ${raw.existing === 1 ? "row exists" : "rows exist"} and the persona saw none. The policy filters rows to the businesses it is a member of.`,
   };
 }
 

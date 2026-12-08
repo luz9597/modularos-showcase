@@ -39,8 +39,9 @@ function Commands() {
         <code>{SUITE_COMMANDS.map((c) => c.command).join("\n")}</code>
       </pre>
       <p className="text-muted-foreground">
-        A report says whether it came from a local run or from CI, names its commit, and is never shown as a
-        live result.
+        <code className="font-mono text-xs">pnpm evidence</code> runs them all and writes the report from each
+        runner&apos;s own output. A report says whether it came from a local run or from CI, names its commit, and is
+        never shown as a live result.
       </p>
     </div>
   );
