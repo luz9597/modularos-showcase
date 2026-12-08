@@ -69,7 +69,8 @@ Assets to protect: other visitors' sandboxes, the reference sandbox, privileged 
 
 ## Known limits (stated, not hidden)
 
-- The table owner (`postgres`) can alter tables and disable triggers. The guarantees hold for every application role, not for a database administrator.
+- The table owner (`postgres`) can alter tables and disable triggers, and is the one role allowed to delete history (so that purging a sandbox works, see D019). The guarantees hold for every application role, not for a database administrator.
+- Unsigned webhook refusals are recorded at most 60 a minute; beyond that the request is still refused but not logged.
 - A message already handed to WhatsApp cannot be recalled (see the S8 boundary in [ARCHITECTURE.md](ARCHITECTURE.md)).
 - A browser cannot confirm that a download was saved to disk. The gallery records what the server can know.
 - Anonymous demo sessions are rate limited, not proof against a determined distributed attacker.

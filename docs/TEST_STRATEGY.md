@@ -49,7 +49,7 @@ CI writes `evidence/report.json`: commit SHA, CI run id, timestamp, and per-suit
 ## Commands (planned)
 
 ```
-pnpm test:db         # pgTAP through psql against local stack
+pnpm test:db         # pgTAP through psql against local stack (scripts/test-db.sh)
 pnpm test:unit
 pnpm test:integration
 pnpm test:e2e

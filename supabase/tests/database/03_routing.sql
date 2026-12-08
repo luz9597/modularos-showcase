@@ -1,6 +1,6 @@
 -- Inbound routing: destination from phone_number_id only, no default tenant, dedup.
 begin;
-select plan(11);
+select plan(12);
 
 create function pg_temp.msg(p_phone text, p_wamid text) returns jsonb language sql as $$
   select jsonb_build_object('phone_number_id', p_phone, 'wamid', p_wamid, 'from', '5511988887777',
@@ -36,6 +36,21 @@ select is(public.ingest_provider_message('{"phone_number_id": "100000000000003",
 
 select lives_ok($$ select public.record_provider_rejection('rejected_signature', '{"reason": "bad hmac"}') $$,
   'signature failures are recorded');
+reset role;
+create temp table flood (before_n int, after_n int);
+do $$
+declare n0 int;
+begin
+  delete from private.rate_limits where key = 'provider-rejections';
+  select count(*) into n0 from public.routing_events where decision = 'rejected_signature';
+  for i in 1..100 loop
+    perform public.record_provider_rejection('rejected_signature', '{}');
+  end loop;
+  insert into flood select n0, count(*) from public.routing_events where decision = 'rejected_signature';
+end $$;
+select is((select after_n - before_n from flood), 60, 'a flood of 100 bad signatures records only 60 in a minute');
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+set local role service_role;
 reset role;
 
 select set_config('request.jwt.claims', '{"sub": "dddddddd-0000-4000-8000-000000000004", "role": "authenticated"}', true);

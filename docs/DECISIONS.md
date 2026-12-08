@@ -52,3 +52,24 @@ The repository describes general multi-tenant patterns only. No proprietary code
 
 ## D017 Package versions (to verify in step 1a)
 Checked on 2026-12-08 with `npm view`: next 16.5.1, react 19.3.1, tailwindcss 4.3.5, @supabase/supabase-js 2.120.0, @supabase/ssr 0.12.7, supabase CLI 3.5.0, vitest 5.1.2, @playwright/test 1.65.2, openai 7.71.0, shadcn 4.24.1, deno 2.9.6. Compatibility is verified at scaffold time before pinning.
+
+## D018 Local stack on ports 245xx and a dedicated Docker network
+This machine's Docker had no free predefined address pools, and ports in the 557xx range sit inside the Linux ephemeral range (32768 to 60999), where a bind failed. The stack runs on 245xx with `--network-id modularos_net` (an explicit /24). `supabase test db` assumes the default network name, so pgTAP runs through `scripts/test-db.sh` (psql plus TAP parsing).
+
+## D019 Append-only allows exactly one deletion path: the table owner
+Purging a sandbox must remove its history. FK cascades run as the table owner, so `app.reject_mutation` lets a DELETE through only when `current_user` is the owner. Every application role, `service_role` included, is refused (`MO001`). Updates and truncates are always refused.
+
+## D020 Routing refusals visible to the sandbox owner only
+Found by the isolation suite on day 1: the first policy showed every routing event in a sandbox to everyone in it, so Aurora staff could see Forma's traffic. Routed events now follow tenant membership; refusals that never reached a business are visible only to the visitor who owns the sandbox. Principals are visible only to colleagues who share a business.
+
+## D021 Booking functions are callable by the service role only
+`booking_prepare_turn`, `booking_apply_decision`, `claim_outbound`, `mark_outbound_submitted` and `record_rejection` are not exposed to signed-in users. Otherwise a visitor could write a decision labelled `live` with any output. The Edge Function is the only caller and sets the mode.
+
+## D022 Free text never books
+A booking is created only by the Confirm button (an interactive reply id the server issued). Free-text acceptance gets a confirmation prompt. A model misreading intent can therefore remove a slot (safe) but never book one.
+
+## D023 Invalid model output falls back to a server decision
+When the output is blocked or malformed, the server offers the earliest eligible slot (or the no-slots message) and records `server_fallback` in the validation list. The customer always gets a valid answer; the model's text never reaches them.
+
+## D024 Mutation check as part of the suite
+`scripts/mutate.py` disables 14 guards one at a time (policies, composite FK, dedup key, each check in `booking_apply_decision`, the offer trigger, both claim re-checks, append-only, template rendering). Each must turn the suite red. Result on 2026-12-08: 14 of 14 caught.
