@@ -22,24 +22,34 @@ const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8"
 const commit = git("rev-parse", "HEAD");
 const dirty = git("status", "--porcelain").length > 0;
 
+// First line of an error, without terminal colours, short enough to show on a page.
+const firstLine = (text) => String(text ?? "").replace(/\u001b\[[0-9;]*m/g, "").split("\n").find((l) => l.trim())?.trim().slice(0, 300) ?? "";
+
 function run(cmd, args, env = {}) {
   const started = Date.now();
   const res = spawnSync(cmd, args, { cwd: ROOT, encoding: "utf8", env: { ...process.env, ...env }, maxBuffer: 64 << 20 });
-  return { code: res.status, out: `${res.stdout ?? ""}${res.stderr ?? ""}`, duration_ms: Date.now() - started };
+  const out = `${res.stdout ?? ""}${res.stderr ?? ""}`;
+  mkdirSync(join(ROOT, "evidence", "logs"), { recursive: true });
+  writeFileSync(join(ROOT, "evidence", "logs", `${basename(args.find((a) => !a.startsWith("-") && a !== "exec") ?? cmd).replace(/[^a-z0-9:._-]/gi, "_")}.log`), out);
+  return { code: res.status, out, duration_ms: Date.now() - started };
 }
 
 function pgtap() {
   const dir = join(work, "tap");
   const r = run("scripts/test-db.sh", [], { REPORT_DIR: dir });
+  const failures = [];
   const files = readdirSync(dir).filter((f) => f.endsWith(".tap")).sort().map((f) => {
     const out = readFileSync(join(dir, f), "utf8");
+    for (const line of out.split("\n")) {
+      if (/^not ok \d+/.test(line) || /ERROR/.test(line)) failures.push({ file: f.replace(/\.tap$/, ".sql"), title: firstLine(line), error: null });
+    }
     return {
       name: `supabase/tests/database/${basename(f, ".tap")}.sql`,
       passed: (out.match(/^ok \d+/gm) ?? []).length,
       failed: (out.match(/^not ok \d+/gm) ?? []).length + (/ERROR/.test(out) ? 1 : 0),
     };
   });
-  return suite("pgtap", "Database (pgTAP)", "pnpm test:db", files, r);
+  return suite("pgtap", "Database (pgTAP)", "pnpm test:db", files, r, 0, failures);
 }
 
 function vitest(key, label, command, script) {
@@ -51,7 +61,10 @@ function vitest(key, label, command, script) {
     passed: t.assertionResults.filter((a) => a.status === "passed").length,
     failed: t.assertionResults.filter((a) => a.status === "failed").length,
   }));
-  return suite(key, label, command, files, r, report.numPendingTests + report.numTodoTests);
+  const failures = report.testResults.flatMap((t) => t.assertionResults.filter((a) => a.status === "failed").map((a) => ({
+    file: t.name.replace(`${ROOT}/`, ""), title: a.fullName ?? a.title, error: firstLine(a.failureMessages?.[0]),
+  })));
+  return suite(key, label, command, files, r, report.numPendingTests + report.numTodoTests, failures);
 }
 
 function e2e() {
@@ -59,6 +72,7 @@ function e2e() {
   const r = run("pnpm", ["exec", "playwright", "test", "--reporter=json"], { PLAYWRIGHT_JSON_OUTPUT_NAME: file });
   const report = JSON.parse(readFileSync(file, "utf8"));
   const perFile = new Map();
+  const failures = [];
   const walk = (s) => {
     for (const spec of s.specs ?? []) {
       for (const t of spec.tests) {
@@ -66,7 +80,10 @@ function e2e() {
         const last = t.results.at(-1)?.status;
         if (t.status === "skipped") continue;
         if (last === "passed") f.passed++;
-        else f.failed++;
+        else {
+          f.failed++;
+          failures.push({ file: `tests/e2e/${spec.file}`, title: `[${t.projectName}] ${spec.title}`, error: firstLine(t.results.at(-1)?.error?.message) });
+        }
         perFile.set(spec.file, f);
       }
     }
@@ -74,7 +91,7 @@ function e2e() {
   };
   for (const s of report.suites) walk(s);
   return suite("e2e", "End to end (Playwright, 375 and 1440)", "pnpm exec playwright test", [...perFile.values()], r,
-    report.stats?.skipped ?? 0);
+    report.stats?.skipped ?? 0, failures);
 }
 
 function mutation() {
@@ -84,17 +101,19 @@ function mutation() {
   return {
     key: "mutation", label: "Mutation check (guards disabled one at a time)", command: "pnpm test:mutation",
     passed: caught, failed: survived.length, skipped: 0, duration_ms: r.duration_ms, files: [],
+    failures: survived.map((name) => ({ file: "scripts/mutate.py", title: name, error: "the database suite stayed green" })),
     notes: survived.length ? `Survived: ${survived.join("; ")}` : "Every disabled guard turned the database suite red.",
   };
 }
 
-function suite(key, label, command, files, r, skipped = 0) {
+function suite(key, label, command, files, r, skipped = 0, failures = []) {
   const passed = files.reduce((n, f) => n + f.passed, 0);
   const failed = files.reduce((n, f) => n + f.failed, 0);
   // A runner that exits non-zero without a failing test still counts as a failure.
   const crashed = r.code !== 0 && failed === 0;
   return {
     key, label, command, passed, failed: failed + (crashed ? 1 : 0), skipped, duration_ms: r.duration_ms, files,
+    failures: failures.slice(0, 20),
     notes: crashed ? `Runner exited with code ${r.code} without a failing test; see the run log.` : null,
   };
 }

@@ -202,6 +202,17 @@ function SuiteCard({ suite }: { suite: EvidenceSuite }) {
         <span className="font-medium">{suite.skipped}</span> skipped
       </p>
       {suite.notes ? <p className="text-sm text-muted-foreground">{suite.notes}</p> : null}
+      {suite.failures && suite.failures.length > 0 ? (
+        <ul aria-label={`${suite.label} failures`} className="flex flex-col gap-1.5 rounded-lg border border-danger/40 bg-danger/5 p-3 text-sm">
+          {suite.failures.map((f, i) => (
+            <li key={`${f.file}-${i}`} className="flex min-w-0 flex-col">
+              <span className="font-medium break-words">{f.title}</span>
+              <span className="font-mono text-xs break-all text-muted-foreground">{f.file}</span>
+              {f.error ? <span className="font-mono text-xs break-words">{f.error}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {suite.files.length > 0 ? (
         <details className="group rounded-lg border" open={failing}>
           <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:min-h-9">

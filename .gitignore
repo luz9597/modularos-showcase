@@ -28,3 +28,4 @@ supabase/.branches/
 # misc
 .DS_Store
 *.pem
+evidence/logs/

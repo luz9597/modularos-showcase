@@ -31,6 +31,11 @@ export const evidenceReport = z
           skipped: count,
           duration_ms: count,
           files: z.array(z.object({ name: z.string().min(1), passed: count, failed: count })),
+          /** What failed, as each runner reported it. Older reports have none. */
+          failures: z
+            .array(z.object({ file: z.string(), title: z.string(), error: z.string().nullable() }))
+            .max(50)
+            .optional(),
           notes: z.string().nullable(),
         }),
       )
