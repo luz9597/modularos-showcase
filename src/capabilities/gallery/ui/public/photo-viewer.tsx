@@ -86,7 +86,7 @@ export function PhotoViewer({
   return (
     <DialogPrimitive.Root open={photo !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/95 data-open:animate-in data-open:fade-in-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black data-open:animate-in data-open:fade-in-0" />
         <DialogPrimitive.Content
           data-testid="photo-viewer"
           onKeyDown={onKeyDown}
