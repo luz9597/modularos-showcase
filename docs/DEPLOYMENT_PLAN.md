@@ -44,18 +44,10 @@ The Supabase service role (or secret) key is available to Edge Functions from th
 
 ## CI
 
-GitHub Actions on every push to `main`:
+`.github/workflows/ci.yml` starts a fresh local Supabase stack on the runner, generates run-scoped secrets (no repository secret is needed), runs typecheck, lint and the business-name check, then `pnpm evidence` with `EVIDENCE_SOURCE=ci` and the run URL, and uploads `evidence/latest.json`, the runner logs and Playwright traces as an artifact. Not yet run; the first push will be its first test.
 
-1. Install pnpm dependencies, start the Supabase local stack.
-2. Run pgTAP, Vitest (unit, integration, concurrency), Playwright (journeys, responsive, axe).
-3. Write `evidence/report.json` and upload the raw reports as artifacts.
-4. A weekly scheduled job pings the hosted project so the free tier does not pause.
+Planned, not written: a weekly scheduled job that pings the hosted project so the free tier does not pause.
 
 ## Rollback
 
 Vercel keeps previous deployments for instant rollback. Database migrations are forward-only; a bad migration is fixed by a new one. Visitor sandboxes are disposable, so a reset of all sandboxes is always safe.
-
-## CI
-
-`.github/workflows/ci.yml` starts a fresh local Supabase stack on the runner, generates run-scoped secrets (no repository secret is needed), runs typecheck, lint and the business-name check, then `pnpm evidence` with `EVIDENCE_SOURCE=ci` and the run URL, and uploads `evidence/latest.json`, the runner logs and Playwright traces as an artifact. Not yet run; the first push will be its first test.
-
