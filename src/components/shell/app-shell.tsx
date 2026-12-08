@@ -148,7 +148,8 @@ export function AppShell({ data, onReset, children }: AppShellProps) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b bg-background md:flex md:h-12 md:items-center md:gap-2 md:px-4">
+          {/* Sticky, except on short viewports (landscape phones, 200% zoom) where it would cover a quarter of the screen. */}
+          <header className="sticky top-0 z-30 border-b bg-background md:flex md:h-12 md:items-center md:gap-2 md:px-4 [@media(max-height:30rem)]:static">
             {/* Mobile: this row holds menu, switcher and actions; the title gets its own row. From md up the wrapper dissolves into one line. */}
             <div className="flex h-14 min-w-0 items-center gap-1 px-1 md:contents">
               <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>

@@ -8,6 +8,8 @@ import { expectNoHorizontalOverflow, startDemo } from "./helpers";
  * One demo session for the whole file; viewports change in place, so client state (a trace,
  * a probe run) stays on screen while the widths are walked.
  *
+ * Each portrait walk ends with 1280 x 800 at 200% zoom (a 640 x 400 CSS viewport).
+ *
  * Optional: E2E_SHOTS_DIR=/some/dir saves a full-page screenshot per page and width
  * (light, plus dark at 375 and 1440). Nothing is asserted on the images.
  */
@@ -28,6 +30,8 @@ const LANDSCAPE = [
   { width: 844, height: 390 },
 ];
 const DARK_WIDTHS = new Set([375, 1440]);
+/** 1280 x 800 at 200% browser zoom is a 640 x 400 CSS viewport at twice the pixel density. */
+const ZOOM_200 = { width: 640, height: 400 };
 
 test.describe.configure({ mode: "serial" });
 
@@ -74,6 +78,20 @@ async function walk(p: Page, name: string, sizes = PORTRAIT) {
       await expectNoHorizontalOverflow(p);
       await shot(p, `${name}-${suffix}-dark`);
       await setTheme(p, "light");
+    }
+  }
+  if (sizes === PORTRAIT) {
+    await p.setViewportSize(ZOOM_200);
+    await settle(p);
+    await expect(p.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await expectNoHorizontalOverflow(p);
+    await shot(p, `${name}-zoom200-1280x800`);
+    if (SHOTS_DIR) {
+      // What stays on screen after scrolling: sticky bars must leave room for content.
+      await p.mouse.wheel(0, 600);
+      await p.waitForTimeout(150);
+      await p.screenshot({ path: `${SHOTS_DIR}/${name}-zoom200-scrolled.png` });
+      await p.evaluate(() => window.scrollTo(0, 0));
     }
   }
 }
