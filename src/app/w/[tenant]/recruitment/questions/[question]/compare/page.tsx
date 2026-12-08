@@ -24,7 +24,7 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 
 export default function ComparePage({ params, searchParams }: { params: Params; searchParams: Search }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex max-w-7xl flex-col gap-5">
       <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
         <Compare params={params} searchParams={searchParams} />
       </Suspense>

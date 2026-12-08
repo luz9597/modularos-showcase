@@ -19,7 +19,8 @@ test("journey 3: Run all gives 8 results, scenario 2 is blocked with MO003", asy
   await expect(page.locator('li[data-scenario][data-state="error"]')).toHaveCount(0);
 
   const viewport = page.viewportSize();
-  if (viewport && viewport.width < 1024) {
+  // The scenario list shows from xl (1280px); below it a select stands in.
+  if (viewport && viewport.width < 1280) {
     await page.getByRole("combobox", { name: "Scenario", exact: true }).selectOption("model_reproposes_rejected");
   } else {
     await page.locator('li[data-scenario="model_reproposes_rejected"] button').first().click();

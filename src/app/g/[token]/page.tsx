@@ -7,12 +7,23 @@ import { ClientGallery } from "@/capabilities/gallery/ui/public/client-gallery";
 import { GalleryLoadError, GalleryUnavailable } from "@/capabilities/gallery/ui/public/unavailable";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const metadata: Metadata = {
-  title: { absolute: "Your photo gallery" },
-  // The link is the credential: keep it out of search indexes and Referer headers.
-  robots: { index: false, follow: false },
-  referrer: "no-referrer",
-};
+const TITLES = {
+  ok: "Your photo gallery",
+  // The same title for unknown, replaced and expired links, like the page itself.
+  unavailable: "Gallery not available",
+  error: "Gallery could not load",
+} as const;
+
+export async function generateMetadata({ params }: { params: Promise<{ token: string }> }): Promise<Metadata> {
+  const { token } = await params;
+  const result = await loadPublicGallery(token);
+  return {
+    title: { absolute: TITLES[result.kind] },
+    // The link is the credential: keep it out of search indexes and Referer headers.
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
+  };
+}
 
 /**
  * Public client gallery. No session: the token in the URL is the only credential and

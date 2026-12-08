@@ -5,12 +5,36 @@ import { StartDemoForm } from "./start-demo-button";
 
 const AVAILABLE = [
   {
+    title: "Operations overview",
+    body: "Each business opens on its own overview, with its latest audit events read through row level security.",
+  },
+  {
     title: "Routing simulator",
     body: "Send a WhatsApp-shaped message to any of three business numbers, or to one that is not registered, and see how it was routed, deduplicated or refused.",
   },
   {
     title: "AI Safety Lab",
     body: "Eight scenarios try to make the booking assistant offer a slot it must not offer. Each run shows the model output, every database check and what the customer receives.",
+  },
+  {
+    title: "Versioned recruitment",
+    body: "Editing an interview question publishes a new version. Completed interviews keep the wording they were asked with, and the Integrity Lab tries to rewrite that history.",
+  },
+  {
+    title: "Client photo gallery",
+    body: "Issue a private link, choose photos as the client and see the selection and downloads arrive on the business side. Links expire and can be replaced.",
+  },
+  {
+    title: "Isolation Lab",
+    body: "Live probes act as staff of one business against another business's data, inside a transaction that is always rolled back, and name the layer that refused.",
+  },
+  {
+    title: "Onboarding by configuration",
+    body: "Add a business from a form. It is created by the same database function that created the three seeded businesses, with no code change.",
+  },
+  {
+    title: "Evidence and architecture",
+    body: "The last recorded test run with the commit it ran on, and a map of every route, Edge Function and database function, kept in step with the code by a test.",
   },
 ];
 

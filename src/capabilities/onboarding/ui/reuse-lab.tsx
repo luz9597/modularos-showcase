@@ -250,7 +250,7 @@ export function ReuseLab({
                 disabled={pending}
                 className="ml-auto h-11 md:h-8"
                 onClick={() => {
-                  setForm(exampleForm(before.rows, timezones, defaultTimezone, catalogKeys));
+                  setForm(exampleForm(before.rows, defaultTimezone, catalogKeys));
                   setExample(true);
                 }}
               >

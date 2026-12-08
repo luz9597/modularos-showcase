@@ -90,7 +90,7 @@ export function AppShell({ data, onReset, children }: AppShellProps) {
       >
         <a
           href="#main"
-          className="sr-only z-50 rounded-lg bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          className="sr-only z-50 rounded-lg bg-primary text-sm font-medium text-primary-foreground outline-none focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:px-3 focus:py-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           Skip to content
         </a>
@@ -148,7 +148,8 @@ export function AppShell({ data, onReset, children }: AppShellProps) {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b bg-background md:flex md:h-12 md:items-center md:gap-2 md:px-4">
+          {/* Sticky, except on short viewports (landscape phones, 200% zoom) where it would cover a quarter of the screen. */}
+          <header className="sticky top-0 z-30 border-b bg-background md:flex md:h-12 md:items-center md:gap-2 md:px-4 [@media(max-height:30rem)]:static">
             {/* Mobile: this row holds menu, switcher and actions; the title gets its own row. From md up the wrapper dissolves into one line. */}
             <div className="flex h-14 min-w-0 items-center gap-1 px-1 md:contents">
               <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -202,7 +203,7 @@ export function AppShell({ data, onReset, children }: AppShellProps) {
                 {onReset ? <ResetDemoButton onReset={onReset} /> : null}
               </div>
             </div>
-            <h1 className="truncate px-4 pb-2 text-base font-semibold md:p-0 md:text-sm">
+            <h1 className="truncate px-4 pb-2 text-base font-semibold md:shrink-0 md:p-0 md:text-sm">
               {title}
             </h1>
           </header>
@@ -241,10 +242,10 @@ function ResetDemoButton({ onReset }: { onReset: ResetHandler }) {
         <Button
           variant="outline"
           aria-label="Reset demo"
-          className="size-11 px-0 md:h-8 md:w-auto md:px-2.5"
+          className="size-11 px-0 md:size-8 lg:w-auto lg:px-2.5"
         >
           <RotateCcwIcon aria-hidden />
-          <span className="hidden md:inline">Reset demo</span>
+          <span className="hidden lg:inline">Reset demo</span>
         </Button>
       </DialogTrigger>
       <DialogContent>

@@ -130,12 +130,14 @@ export function SafetyLab({ tenantSlug }: { tenantSlug: string }) {
   return (
     <div
       className={cn(
-        "grid gap-4 lg:grid-cols-[17.5rem_minmax(0,1fr)]",
-        showExplanation && "xl:grid-cols-[17.5rem_minmax(0,1fr)_20rem]",
+        // Below xl: scenario select, trace, explanation, stacked. xl: the list with the
+        // explanation under it, next to the trace. 2xl: three columns, as designed.
+        "grid gap-4 xl:grid-cols-[17.5rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr]",
+        showExplanation && "2xl:grid-cols-[17.5rem_minmax(0,1fr)_20rem]",
       )}
     >
       {/* Scenario list (lg and up) or select (below lg) */}
-      <section aria-labelledby="scenarios-heading" className="flex min-w-0 flex-col gap-2">
+      <section aria-labelledby="scenarios-heading" className="flex min-w-0 flex-col gap-2 xl:col-start-1 xl:row-start-1">
         <div className="flex items-center justify-between gap-2">
           <h2 id="scenarios-heading" className="text-sm font-semibold">
             Scenarios
@@ -145,7 +147,7 @@ export function SafetyLab({ tenantSlug }: { tenantSlug: string }) {
             Run all
           </Button>
         </div>
-        <div className="flex gap-2 lg:hidden">
+        <div className="flex gap-2 xl:hidden">
           <label htmlFor="scenario-select" className="sr-only">
             Scenario
           </label>
@@ -167,7 +169,7 @@ export function SafetyLab({ tenantSlug }: { tenantSlug: string }) {
             })}
           </select>
         </div>
-        <ol className="hidden flex-col divide-y rounded-xl border bg-card lg:flex">
+        <ol className="hidden flex-col divide-y rounded-xl border bg-card xl:flex">
           {SCENARIOS.map((id, i) => {
             const state = runs[id];
             const verdict = state.status === "done" ? summarize(state.result) : null;
@@ -218,7 +220,10 @@ export function SafetyLab({ tenantSlug }: { tenantSlug: string }) {
       </section>
 
       {/* Trace */}
-      <section aria-labelledby="trace-heading" className="flex min-w-0 flex-col gap-3">
+      <section
+        aria-labelledby="trace-heading"
+        className="flex min-w-0 flex-col gap-3 xl:col-start-2 xl:row-span-2 xl:row-start-1"
+      >
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="trace-heading" className="text-sm font-semibold">
             <span className="text-muted-foreground tabular">{index + 1}.</span> {info.title}
@@ -236,7 +241,7 @@ export function SafetyLab({ tenantSlug }: { tenantSlug: string }) {
             <Button
               variant="ghost"
               onClick={() => setShowExplanation((v) => !v)}
-              className="hidden xl:inline-flex"
+              className="hidden 2xl:inline-flex"
               aria-expanded={showExplanation}
               aria-controls="scenario-explanation"
             >
@@ -297,8 +302,9 @@ export function SafetyLab({ tenantSlug }: { tenantSlug: string }) {
         id="scenario-explanation"
         aria-labelledby="explanation-heading"
         className={cn(
-          "flex min-w-0 flex-col gap-3 lg:col-span-2 xl:col-span-1",
-          !showExplanation && "xl:hidden",
+          "flex min-w-0 flex-col gap-3 xl:col-start-1 xl:row-start-2 xl:self-start",
+          "2xl:col-start-3 2xl:row-span-2 2xl:row-start-1",
+          !showExplanation && "2xl:hidden",
         )}
       >
         <h2 id="explanation-heading" className="text-sm font-semibold">

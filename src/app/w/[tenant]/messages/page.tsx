@@ -31,7 +31,7 @@ export default function MessagesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem] 2xl:grid-cols-[minmax(0,1fr)_34rem]">
       <section aria-labelledby="simulator-heading" className="flex min-w-0 flex-col gap-3 xl:order-2">
         <h2 id="simulator-heading" className="text-sm font-semibold">
           WhatsApp simulator

@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Interviews" };
 
 export default function InterviewsPage({ params }: { params: Promise<{ tenant: string }> }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex max-w-7xl flex-col gap-5">
       <Suspense fallback={<Skeleton className="h-96 rounded-xl" />}>
         <Interviews params={params} />
       </Suspense>

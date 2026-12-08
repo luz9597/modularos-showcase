@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Question library" };
 
 export default function QuestionLibraryPage({ params }: { params: Promise<{ tenant: string }> }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex max-w-7xl flex-col gap-5">
       <Suspense fallback={<LibrarySkeleton />}>
         <Library params={params} />
       </Suspense>
