@@ -1,0 +1,10 @@
+.env
+.env.local
+.env*.local
+supabase/functions/.env
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+supabase/.temp/
