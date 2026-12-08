@@ -100,6 +100,19 @@ MUTATIONS = [
                             "perform app.hit_rate_limit('recruitment:' || p_tenant_id, 60, interval '1 minute');", "")),
     ("no cap on questions per business",
      lambda: "drop trigger questions_row_cap on public.questions;"),
+    ("onboarding stores the caller's definition unchecked",
+     lambda: patch_function("public.onboard_tenant(jsonb)",
+                            "v_def := app.clean_business_definition(p_def);", "v_def := p_def;")),
+    ("onboarding touches existing businesses",
+     lambda: patch_function("public.onboard_tenant(jsonb)",
+                            "v_tenant_id := app.create_tenant(v_sandbox, v_uid, v_def);",
+                            "v_tenant_id := app.create_tenant(v_sandbox, v_uid, v_def); "
+                            "update public.tenant_capabilities set config = config || '{\"onboarded\": true}' "
+                            "where tenant_id in (select id from public.tenants where sandbox_id = v_sandbox);")),
+    ("onboarding not capped per sandbox",
+     lambda: patch_function("public.onboard_tenant(jsonb)",
+                            "if v_count >= jsonb_array_length(app.demo_business_definitions()) + 3 then",
+                            "if false then")),
 ]
 
 

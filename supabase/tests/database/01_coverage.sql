@@ -39,7 +39,8 @@ select set_eq(
        and p.proname not like '\_%' $$,
   array['simulate_inbound', 'provision_sandbox', 'reset_sandbox', 'rls_coverage', 'withdraw_slot',
         'create_question', 'publish_question_version', 'start_interview', 'record_answer', 'complete_interview',
-        'gallery_view', 'gallery_select', 'gallery_confirm', 'issue_gallery_link', 'run_gallery_reminders'],
+        'gallery_view', 'gallery_select', 'gallery_confirm', 'issue_gallery_link', 'run_gallery_reminders',
+        'onboard_tenant', 'tenant_config_hashes'],
   'authenticated can call exactly the documented public functions');
 
 select * from finish();
