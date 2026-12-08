@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "source": "local",
+  "run_url": null,
+  "commit": "f7addbad035744bac425fb174f8cb6e317af4786",
+  "commit_short": "f7addba",
+  "branch": "main",
+  "dirty": false,
+  "started_at": "2026-12-08T22:09:00.331Z",
+  "finished_at": "2026-12-08T22:22:42.561Z",
+  "environment": {
+    "node": "v24.23.0",
+    "postgres": "17.12",
+    "os": "linux"
+  },
+  "suites": [
+    {
+      "key": "pgtap",
+      "label": "Database (pgTAP)",
+      "command": "pnpm test:db",
+      "passed": 157,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 1632,
+      "files": [
+        {
+          "name": "supabase/tests/database/01_coverage.sql",
+          "passed": 7,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/02_isolation.sql",
+          "passed": 19,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/03_routing.sql",
+          "passed": 12,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/04_booking.sql",
+          "passed": 35,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/05_sandboxes.sql",
+          "passed": 9,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/06_recruitment.sql",
+          "passed": 16,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/07_gallery.sql",
+          "passed": 22,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/08_limits.sql",
+          "passed": 7,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/09_onboarding.sql",
+          "passed": 16,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/10_lab.sql",
+          "passed": 10,
+          "failed": 0
+        },
+        {
+          "name": "supabase/tests/database/11_live_ai.sql",
+          "passed": 4,
+          "failed": 0
+        }
+      ],
+      "failures": [],
+      "notes": null
+    },
+    {
+      "key": "unit",
+      "label": "Unit (Vitest)",
+      "command": "pnpm test:unit",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 1192,
+      "files": [
+        {
+          "name": "tests/unit/architecture.test.ts",
+          "passed": 3,
+          "failed": 0
+        },
+        {
+          "name": "tests/unit/booking.test.ts",
+          "passed": 9,
+          "failed": 0
+        },
+        {
+          "name": "tests/unit/evidence.test.ts",
+          "passed": 5,
+          "failed": 0
+        },
+        {
+          "name": "tests/unit/onboarding-compare.test.ts",
+          "passed": 3,
+          "failed": 0
+        },
+        {
+          "name": "tests/unit/openai.test.ts",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "name": "tests/unit/probes.test.ts",
+          "passed": 6,
+          "failed": 0
+        },
+        {
+          "name": "tests/unit/recruitment-diff.test.ts",
+          "passed": 3,
+          "failed": 0
+        },
+        {
+          "name": "tests/unit/whatsapp.test.ts",
+          "passed": 9,
+          "failed": 0
+        }
+      ],
+      "failures": [],
+      "notes": null
+    },
+    {
+      "key": "integration",
+      "label": "Integration (Vitest against the local stack)",
+      "command": "pnpm test:integration",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 6019,
+      "files": [
+        {
+          "name": "tests/integration/concurrency.test.ts",
+          "passed": 2,
+          "failed": 0
+        },
+        {
+          "name": "tests/integration/functions.test.ts",
+          "passed": 18,
+          "failed": 0
+        },
+        {
+          "name": "tests/integration/gallery.test.ts",
+          "passed": 7,
+          "failed": 0
+        },
+        {
+          "name": "tests/integration/lab.test.ts",
+          "passed": 5,
+          "failed": 0
+        }
+      ],
+      "failures": [],
+      "notes": null
+    },
+    {
+      "key": "e2e",
+      "label": "End to end (Playwright, 375 and 1440)",
+      "command": "pnpm exec playwright test",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 2,
+      "duration_ms": 159982,
+      "files": [
+        {
+          "name": "tests/e2e/journey-1-start.spec.ts",
+          "passed": 6,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/journey-2-routing.spec.ts",
+          "passed": 2,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/journey-3-ai-safety.spec.ts",
+          "passed": 2,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/journey-4-integrity.spec.ts",
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/journey-5-gallery.spec.ts",
+          "passed": 6,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/journey-6-reuse.spec.ts",
+          "passed": 6,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/journey-7-isolation.spec.ts",
+          "passed": 2,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/journey-8-evidence.spec.ts",
+          "passed": 2,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/lab-architecture.spec.ts",
+          "passed": 2,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/recruitment.spec.ts",
+          "passed": 2,
+          "failed": 0
+        }
+      ],
+      "failures": [],
+      "notes": null
+    },
+    {
+      "key": "mutation",
+      "label": "Mutation check (guards disabled one at a time)",
+      "command": "pnpm test:mutation",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 653357,
+      "files": [],
+      "failures": [],
+      "notes": "Every disabled guard turned the database suite red."
+    }
+  ]
+}
