@@ -7,9 +7,14 @@ import { connection } from "next/server";
 
 import { parseEvidence, type EvidenceLoad } from "../evidence";
 
-/** Where the recorded report lives. EVIDENCE_PATH overrides it (tests point it elsewhere). */
-export function evidencePath(): string {
-  return process.env.EVIDENCE_PATH || path.join(process.cwd(), "evidence", "latest.json");
+/**
+ * Reads the report file. The default path is static so the build traces the file into
+ * the deployment; EVIDENCE_PATH (tests only) is read as given and left out of tracing.
+ */
+function readReport(): Promise<string> {
+  const override = process.env.EVIDENCE_PATH;
+  if (override) return readFile(/*turbopackIgnore: true*/ override, "utf8");
+  return readFile(path.join(process.cwd(), "evidence", "latest.json"), "utf8");
 }
 
 /**
@@ -20,7 +25,7 @@ export async function loadEvidence(): Promise<EvidenceLoad> {
   await connection();
   let text: string;
   try {
-    text = await readFile(evidencePath(), "utf8");
+    text = await readReport();
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") return { kind: "missing" };
     return { kind: "invalid", problems: ["The report file exists but could not be read."] };
