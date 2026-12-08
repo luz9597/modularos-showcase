@@ -1,12 +1,13 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { PlayIcon, RotateCcwIcon, TriangleAlertIcon, Undo2Icon } from "lucide-react";
+import Link from "next/link";
+import { MessageSquarePlusIcon, PlayIcon, RotateCcwIcon, TriangleAlertIcon, Undo2Icon } from "lucide-react";
 
 import { LayerBadge } from "@/components/product/check-list";
 import { SourceBadge } from "@/components/product/source-badge";
 import { StatusIcon } from "@/components/product/status";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/utils";
 
@@ -193,7 +194,7 @@ function ProbeResults({ run }: { run: ProbeRun }) {
       ) : null}
       <ol className="flex flex-col gap-3">
         {run.results.map((result) => (
-          <ProbeCard key={result.probe} result={result} />
+          <ProbeCard key={result.probe} result={result} target={run.target} />
         ))}
       </ol>
     </>
@@ -204,8 +205,11 @@ function shown(n: number | null | undefined, missing: string): string {
   return n === null || n === undefined ? missing : String(n);
 }
 
-function ProbeCard({ result }: { result: ProbeOutcome }) {
+function ProbeCard({ result, target }: { result: ProbeOutcome; target: ProbeRun["target"] }) {
   const refused = Boolean(result.error);
+  // Zero rows to find is the usual reason a read is inconclusive on a fresh sandbox. The fix
+  // is data, not a different verdict: give the target business rows, then run again.
+  const needsRows = result.verdict === "inconclusive" && result.kind === "read" && result.existing === 0;
   const facts: { label: string; value: string }[] =
     result.kind === "read"
       ? [
@@ -280,6 +284,23 @@ function ProbeCard({ result }: { result: ProbeOutcome }) {
           ? " The persona also saw 0 rows in its own business, so this control does not show its session reading rows."
           : ""}
       </p>
+      {needsRows ? (
+        <div className="flex flex-col items-start gap-2 rounded-lg border border-dashed px-3 py-2.5 text-sm" data-testid="probe-next-step">
+          <p>
+            <span className="font-medium">Next step: </span>
+            send {target.name} one message from the simulator. A routed message creates a contact, a
+            conversation, messages and, with the booking assistant on, a booking request. Then come back and
+            run the probes again.
+          </p>
+          <Link
+            href={`/w/${target.slug}/messages`}
+            className={cn(buttonVariants({ variant: "outline" }), "h-11 md:h-8")}
+          >
+            <MessageSquarePlusIcon aria-hidden />
+            Open Messages for {target.name}
+          </Link>
+        </div>
+      ) : null}
     </li>
   );
 }
