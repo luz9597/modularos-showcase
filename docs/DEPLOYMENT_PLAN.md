@@ -1,6 +1,6 @@
 # Deployment Plan
 
-Status: plan (Phase 0). Nothing is deployed. No remote resources have been created.
+Status: nothing is deployed and no remote resources exist. `.github/workflows/ci.yml` is written but has never run, because the repository has not been pushed.
 
 ## Targets
 
@@ -54,3 +54,8 @@ GitHub Actions on every push to `main`:
 ## Rollback
 
 Vercel keeps previous deployments for instant rollback. Database migrations are forward-only; a bad migration is fixed by a new one. Visitor sandboxes are disposable, so a reset of all sandboxes is always safe.
+
+## CI
+
+`.github/workflows/ci.yml` starts a fresh local Supabase stack on the runner, generates run-scoped secrets (no repository secret is needed), runs typecheck, lint and the business-name check, then `pnpm evidence` with `EVIDENCE_SOURCE=ci` and the run URL, and uploads `evidence/latest.json`, the runner logs and Playwright traces as an artifact. Not yet run; the first push will be its first test.
+
