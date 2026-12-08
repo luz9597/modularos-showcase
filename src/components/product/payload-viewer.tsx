@@ -68,7 +68,12 @@ export function PayloadViewer({
               ? "Copy failed"
               : ""}
         </span>
-        <pre className="max-h-96 overflow-auto bg-muted/50 p-3 pr-10 font-mono text-xs leading-relaxed">
+        {/* Focusable so keyboard users can scroll it (axe scrollable-region-focusable). */}
+        <pre
+          tabIndex={0}
+          aria-label={label}
+          className="max-h-96 overflow-auto bg-muted/50 p-3 pr-10 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-ring"
+        >
           <code>{json}</code>
         </pre>
       </div>
