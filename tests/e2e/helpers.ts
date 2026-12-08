@@ -20,6 +20,16 @@ export async function expectNoHorizontalOverflow(page: Page) {
 
 /** WCAG 2.2 AA (and the 2.0/2.1 A and AA rules it includes) via axe-core. */
 export async function expectAccessible(page: Page) {
+  // Colour contrast is only meaningful once enter transitions (dialogs, sheets, toasts)
+  // have finished; mid-fade colours fail it. Wait for every finite animation to end.
+  await page.waitForFunction(
+    () =>
+      document
+        .getAnimations()
+        .every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity),
+    undefined,
+    { timeout: 5_000 },
+  );
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze();
