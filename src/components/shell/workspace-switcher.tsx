@@ -27,11 +27,11 @@ export function WorkspaceSwitcher({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="h-11 max-w-[14rem] min-w-0 shrink gap-2 px-2 md:h-8 lg:max-w-none"
+          className="h-11 max-w-[14rem] min-w-0 shrink gap-2 px-2 md:h-8 lg:max-w-[18rem] xl:max-w-[28rem]"
         >
           <WorkspaceAvatar workspace={current} />
           <span className="truncate font-medium">{current.name}</span>
-          <span className="hidden truncate text-xs font-normal text-muted-foreground lg:inline">
+          <span className="hidden truncate text-xs font-normal text-muted-foreground xl:inline">
             {current.industry}
           </span>
           <span className="sr-only">, switch workspace</span>

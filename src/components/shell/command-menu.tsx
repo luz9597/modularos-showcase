@@ -180,7 +180,7 @@ function CommandMenuTrigger({ onOpen }: { onOpen: () => void }) {
         variant="outline"
         onClick={onOpen}
         aria-keyshortcuts={apple ? "Meta+K" : "Control+K"}
-        className="hidden h-8 w-56 justify-start gap-2 px-2 font-normal text-muted-foreground md:inline-flex lg:w-64"
+        className="hidden h-8 w-44 justify-start gap-2 px-2 font-normal text-muted-foreground md:inline-flex lg:w-56 xl:w-64"
       >
         <SearchIcon aria-hidden />
         <span className="flex-1 text-left">Jump to</span>

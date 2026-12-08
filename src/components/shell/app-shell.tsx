@@ -202,7 +202,7 @@ export function AppShell({ data, onReset, children }: AppShellProps) {
                 {onReset ? <ResetDemoButton onReset={onReset} /> : null}
               </div>
             </div>
-            <h1 className="truncate px-4 pb-2 text-base font-semibold md:p-0 md:text-sm">
+            <h1 className="truncate px-4 pb-2 text-base font-semibold md:shrink-0 md:p-0 md:text-sm">
               {title}
             </h1>
           </header>
@@ -241,10 +241,10 @@ function ResetDemoButton({ onReset }: { onReset: ResetHandler }) {
         <Button
           variant="outline"
           aria-label="Reset demo"
-          className="size-11 px-0 md:h-8 md:w-auto md:px-2.5"
+          className="size-11 px-0 md:size-8 lg:w-auto lg:px-2.5"
         >
           <RotateCcwIcon aria-hidden />
-          <span className="hidden md:inline">Reset demo</span>
+          <span className="hidden lg:inline">Reset demo</span>
         </Button>
       </DialogTrigger>
       <DialogContent>
