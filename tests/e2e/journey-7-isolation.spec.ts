@@ -36,7 +36,7 @@ test("journey 7: a persona's probes on another business are blocked at named lay
   for (const item of await page.locator('li[data-probe][data-verdict="inconclusive"]').all()) {
     await expect(item.getByText("Why inconclusive:")).toBeVisible();
     // A read with nothing to find says how to get rows: one message to the target business.
-    if ((await item.getAttribute("data-probe"))?.startsWith("read_")) {
+    if ((await item.innerText()).includes("has no rows here yet")) {
       await expect(item.getByTestId("probe-next-step").getByRole("link", { name: `Open Messages for ${targetName}` })).toBeVisible();
     }
   }
