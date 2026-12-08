@@ -36,7 +36,7 @@ export function PayloadViewer({
       open={defaultOpen}
       className={cn("group rounded-xl border bg-card", className)}
     >
-      <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 px-3 py-1.5 text-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-1.5 text-sm outline-none select-none md:min-h-9 focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <ChevronRightIcon
           aria-hidden
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90 motion-reduce:transition-none"
@@ -53,7 +53,7 @@ export function PayloadViewer({
           size="icon-sm"
           onClick={copy}
           aria-label={`Copy ${label}`}
-          className="absolute top-1.5 right-1.5 bg-card"
+          className="absolute top-1 right-1 size-11 bg-card md:top-1.5 md:right-1.5 md:size-7"
         >
           {copied === "copied" ? (
             <CheckIcon aria-hidden className="text-success" />
@@ -72,7 +72,7 @@ export function PayloadViewer({
         <pre
           tabIndex={0}
           aria-label={label}
-          className="max-h-96 overflow-auto bg-muted/50 p-3 pr-10 font-mono text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-ring"
+          className="max-h-96 overflow-auto bg-muted/50 p-3 pr-14 font-mono md:pr-10 text-xs leading-relaxed focus-visible:outline-2 focus-visible:outline-ring"
         >
           <code>{json}</code>
         </pre>
