@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "source": "local",
+  "run_url": null,
+  "commit": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+  "commit_short": "f1f1f1f",
+  "branch": "fixture-only",
+  "dirty": true,
+  "started_at": "2026-01-01T10:00:00Z",
+  "finished_at": "2026-01-01T10:03:05Z",
+  "environment": { "node": "v0-fixture", "postgres": "0-fixture", "os": "fixture" },
+  "suites": [
+    {
+      "key": "pgtap",
+      "label": "Fixture database suite",
+      "command": "pnpm test:db",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "duration_ms": 4200,
+      "files": [
+        { "name": "fixture_a.sql", "passed": 7, "failed": 0 },
+        { "name": "fixture_b.sql", "passed": 4, "failed": 0 }
+      ],
+      "notes": "Test fixture, not a recorded run."
+    },
+    {
+      "key": "unit",
+      "label": "Fixture unit suite",
+      "command": "pnpm test:unit",
+      "passed": 5,
+      "failed": 1,
+      "skipped": 2,
+      "duration_ms": 950,
+      "files": [{ "name": "fixture.test.ts", "passed": 5, "failed": 1 }],
+      "notes": null
+    },
+    {
+      "key": "mutation",
+      "label": "Fixture mutation check",
+      "command": "pnpm test:mutation",
+      "passed": 3,
+      "failed": 1,
+      "skipped": 0,
+      "duration_ms": 61000,
+      "files": [],
+      "notes": null
+    }
+  ]
+}
