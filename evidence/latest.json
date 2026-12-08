@@ -2,12 +2,12 @@
   "schema": 1,
   "source": "local",
   "run_url": null,
-  "commit": "f7addbad035744bac425fb174f8cb6e317af4786",
-  "commit_short": "f7addba",
+  "commit": "2d9b50f668c03a0e8e337403c8059e165a3397a9",
+  "commit_short": "2d9b50f",
   "branch": "main",
   "dirty": false,
-  "started_at": "2026-12-08T22:09:00.331Z",
-  "finished_at": "2026-12-08T22:22:42.561Z",
+  "started_at": "2026-12-08T23:01:52.082Z",
+  "finished_at": "2026-12-08T23:16:59.796Z",
   "environment": {
     "node": "v24.23.0",
     "postgres": "17.12",
@@ -21,7 +21,7 @@
       "passed": 157,
       "failed": 0,
       "skipped": 0,
-      "duration_ms": 1632,
+      "duration_ms": 1859,
       "files": [
         {
           "name": "supabase/tests/database/01_coverage.sql",
@@ -86,10 +86,10 @@
       "key": "unit",
       "label": "Unit (Vitest)",
       "command": "pnpm test:unit",
-      "passed": 42,
+      "passed": 44,
       "failed": 0,
       "skipped": 0,
-      "duration_ms": 1192,
+      "duration_ms": 1254,
       "files": [
         {
           "name": "tests/unit/architecture.test.ts",
@@ -109,6 +109,11 @@
         {
           "name": "tests/unit/onboarding-compare.test.ts",
           "passed": 3,
+          "failed": 0
+        },
+        {
+          "name": "tests/unit/onboarding-definition.test.ts",
+          "passed": 2,
           "failed": 0
         },
         {
@@ -142,7 +147,7 @@
       "passed": 32,
       "failed": 0,
       "skipped": 0,
-      "duration_ms": 6019,
+      "duration_ms": 6237,
       "files": [
         {
           "name": "tests/integration/concurrency.test.ts",
@@ -172,10 +177,10 @@
       "key": "e2e",
       "label": "End to end (Playwright, 375 and 1440)",
       "command": "pnpm exec playwright test",
-      "passed": 34,
+      "passed": 59,
       "failed": 0,
-      "skipped": 2,
-      "duration_ms": 159982,
+      "skipped": 27,
+      "duration_ms": 239296,
       "files": [
         {
           "name": "tests/e2e/journey-1-start.spec.ts",
@@ -218,6 +223,11 @@
           "failed": 0
         },
         {
+          "name": "tests/e2e/keyboard.spec.ts",
+          "passed": 7,
+          "failed": 0
+        },
+        {
           "name": "tests/e2e/lab-architecture.spec.ts",
           "passed": 2,
           "failed": 0
@@ -225,6 +235,11 @@
         {
           "name": "tests/e2e/recruitment.spec.ts",
           "passed": 2,
+          "failed": 0
+        },
+        {
+          "name": "tests/e2e/widths.spec.ts",
+          "passed": 18,
           "failed": 0
         }
       ],
@@ -238,7 +253,7 @@
       "passed": 29,
       "failed": 0,
       "skipped": 0,
-      "duration_ms": 653357,
+      "duration_ms": 659014,
       "files": [],
       "failures": [],
       "notes": "Every disabled guard turned the database suite red."
