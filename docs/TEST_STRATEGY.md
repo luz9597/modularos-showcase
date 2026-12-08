@@ -44,7 +44,7 @@ One test per AI Safety Lab scenario, using the injected-output provider, asserti
 
 ## Evidence pipeline
 
-CI writes `evidence/report.json`: commit SHA, CI run id, timestamp, and per-suite totals and failures, parsed from TAP and JSON reporters. The app imports the latest report at build time and labels it "Recorded CI report". Nothing in the UI is marked passed without a report or a live run behind it.
+`pnpm evidence` (locally, and in CI once it exists) writes `evidence/latest.json`: commit SHA, dirty flag, run URL in CI, timestamps, environment, and per-suite and per-file totals parsed from TAP and JSON reporters (D029). The Evidence page reads it and labels it "Recorded local run" or "Recorded CI run". Nothing in the UI is marked passed without a report or a live run behind it.
 
 ## Commands (planned)
 

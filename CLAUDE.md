@@ -17,14 +17,21 @@ Independent showcase of a multi-tenant, AI-assisted business platform. Read `doc
 
 See `docs/IMPLEMENTATION_PLAN.md`. One owner per path; verification agents report, they do not fix product code.
 
-## Commands (planned, not yet available)
+## Commands
 
 ```
-pnpm dev                 # Next.js
-pnpm supabase start      # local stack (Docker)
-pnpm test                # pgTAP, Vitest, Playwright
-pnpm test:mutation       # every guard must turn the suite red
+npx supabase@3.5.0 start --network-id modularos_net            # local stack (ports 245xx)
+npx supabase@3.5.0 functions serve --network-id modularos_net  # Edge Functions
+pnpm dev                     # Next.js
+pnpm test:db                 # pgTAP
+pnpm test:unit               # Vitest unit
+pnpm test:integration        # Vitest against the local stack
+pnpm exec playwright test    # e2e (E2E_PORT to change the port)
+pnpm test:mutation [names]   # every guard must turn the suite red; resets the DB
+pnpm evidence                # all suites, writes evidence/latest.json; resets the DB
 ```
+
+After a DB reset run `scripts/upload-demo-assets.sh`. The lab_runner password comes from `supabase/functions/.env` via `scripts/set-lab-runner-password.sh` (the integration runner calls it).
 
 ## Conventions
 
