@@ -76,7 +76,7 @@ export const NAV_SECTIONS: NavSectionDefinition[] = [
         icon: ImagesIcon,
         href: (s) => `/w/${s}/gallery`,
         requiresCapability: "gallery",
-        built: false,
+        built: true,
       },
       {
         key: "settings",
