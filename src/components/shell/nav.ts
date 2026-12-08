@@ -68,7 +68,7 @@ export const NAV_SECTIONS: NavSectionDefinition[] = [
         icon: ClipboardListIcon,
         href: (s) => `/w/${s}/recruitment`,
         requiresCapability: "recruitment",
-        built: false,
+        built: true,
       },
       {
         key: "gallery",
@@ -110,7 +110,7 @@ export const NAV_SECTIONS: NavSectionDefinition[] = [
         label: "Integrity",
         icon: WaypointsIcon,
         href: (s) => `/w/${s}/lab/integrity`,
-        built: false,
+        built: true,
       },
       {
         key: "reuse",
