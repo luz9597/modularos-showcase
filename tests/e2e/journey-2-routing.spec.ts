@@ -8,6 +8,11 @@ test("journey 2: routed, duplicate on resend, unknown number rejected", async ({
   await page.waitForLoadState("networkidle");
   await expect(page.getByRole("heading", { level: 1, name: "Messages" })).toBeVisible();
 
+  // This stack has no live model configured: the option says so and cannot be chosen.
+  const liveOption = page.getByRole("combobox", { name: "Booking model" }).locator('option[value="live"]');
+  await expect(liveOption).toHaveText("Live model: not configured on this deployment");
+  await expect(liveOption).toBeDisabled();
+
   const decision = page.getByTestId("routing-decision");
   const send = page.getByRole("button", { name: "Send", exact: true });
   await page.getByRole("textbox", { name: "Message", exact: true }).fill("Hi, can I book a time next week?");

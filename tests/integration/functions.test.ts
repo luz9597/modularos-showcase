@@ -167,3 +167,23 @@ describe("AI Safety Lab scenarios", () => {
     expect(steps[2].booking!.prepare.status).toBe("already_processed");
   });
 });
+
+describe("live model selection without a configured model", () => {
+  it("reports that no live model is available", async () => {
+    const { token } = await visitor();
+    const res = await demo(token, { kind: "status" });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ live_available: false, live_model: null });
+  });
+
+  it("answers a live request with the simulated model and says why", async () => {
+    const { token } = await visitor();
+    const res = await demo(token, {
+      kind: "message", phone_number_id: "100000000000001", from: "5511900001111", text: "Hi, a time this week?", model: "live",
+    });
+    expect(res.body.decision).toBe("routed");
+    expect(res.body.model_note).toBe("live_not_configured");
+    expect(lastAttempt(res.body.booking as TurnTrace)?.mode).toBe("simulated");
+  });
+});
+

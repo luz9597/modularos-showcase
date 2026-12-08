@@ -13,6 +13,8 @@ import {
   type MessageRow,
 } from "@/capabilities/messaging/inbox";
 import { Simulator } from "@/capabilities/messaging/ui/simulator";
+import { liveModelStatus } from "@/capabilities/messaging/demo-inbound";
+import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/capabilities/tenancy/server/shell";
 import { ChatPreview } from "@/components/product/chat-preview";
 import { EmptyState } from "@/components/product/empty-state";
@@ -53,6 +55,7 @@ export default function MessagesPage({
 async function SimulatorLoader({ params }: { params: Promise<{ tenant: string }> }) {
   const { tenant } = await params;
   const destinations = await listDestinations();
+  const live = await liveModelStatus(await createClient()).catch(() => null);
   // A fresh random default per request, kept out of the prerendered shell.
   await io();
   const initialCustomer = `55119${String(randomInt(0, 10_000_000)).padStart(7, "0")}`;
@@ -66,6 +69,7 @@ async function SimulatorLoader({ params }: { params: Promise<{ tenant: string }>
       }))}
       currentSlug={tenant}
       initialCustomer={initialCustomer}
+      liveModel={live?.live_available ? live.live_model : null}
     />
   );
 }

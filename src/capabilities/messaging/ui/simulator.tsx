@@ -43,10 +43,13 @@ export function Simulator({
   destinations,
   currentSlug,
   initialCustomer,
+  liveModel,
 }: {
   destinations: SimulatorDestination[];
   currentSlug: string;
   initialCustomer: string;
+  /** The configured live model's name, or null when this deployment has none. */
+  liveModel: string | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -54,6 +57,7 @@ export function Simulator({
   const [destination, setDestination] = useState(current?.phoneNumberId ?? UNKNOWN_PHONE_NUMBER_ID);
   const [customer, setCustomer] = useState(initialCustomer);
   const [text, setText] = useState("Hi, I would like to book a time");
+  const [model, setModel] = useState<"simulated" | "live">("simulated");
   const [last, setLast] = useState<Exchange | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -86,6 +90,7 @@ export function Simulator({
       text,
       wamid: `wamid.ui.${crypto.randomUUID()}`,
       profile_name: "Simulator customer",
+      model,
     });
   }
 
@@ -160,6 +165,25 @@ export function Simulator({
             className={cn(fieldClass, "h-auto py-2 md:h-auto")}
           />
         </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="sim-model" className="text-label font-medium">
+            Booking model
+          </label>
+          <select
+            id="sim-model"
+            value={model}
+            onChange={(e) => setModel(e.target.value === "live" ? "live" : "simulated")}
+            className={fieldClass}
+          >
+            <option value="simulated">Simulated model (deterministic, no cost)</option>
+            <option value="live" disabled={!liveModel}>
+              {liveModel ? `Live model: ${liveModel}` : "Live model: not configured on this deployment"}
+            </option>
+          </select>
+          <p className="text-xs text-muted-foreground">
+            Either way the database validates the output and the reply text comes from server templates.
+          </p>
+        </div>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={pending} className="h-11 md:h-9">
             <SendIcon aria-hidden />
@@ -196,6 +220,13 @@ export function Simulator({
               </Link>
             </p>
           ) : null}
+          {last.result.model_note ? (
+            <p role="note" className="rounded-lg border border-warning/40 bg-warning/5 p-3 text-sm">
+              {last.result.model_note === "live_budget_exhausted"
+                ? "The live model budget for this sandbox is used up for today, so the simulated model answered. The trace below says so."
+                : "No live model is configured on this deployment, so the simulated model answered. The trace below says so."}
+            </p>
+          ) : null}
           <TraceTimeline
             label="Simulator trace"
             stages={[
@@ -212,6 +243,7 @@ export function Simulator({
                         reply: button,
                         wamid: `wamid.ui.${crypto.randomUUID()}`,
                         profile_name: "Simulator customer",
+                        model: last.request.model,
                       }),
                   })
                 : []),

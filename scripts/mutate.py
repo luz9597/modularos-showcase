@@ -113,6 +113,9 @@ MUTATIONS = [
      lambda: patch_function("public.onboard_tenant(jsonb)",
                             "if v_count >= jsonb_array_length(app.demo_business_definitions()) + 3 then",
                             "if false then")),
+    ("live model budget not enforced",
+     lambda: patch_function("public.claim_live_ai_call(uuid)",
+                            "perform app.hit_rate_limit('live-ai:' || v_sandbox, 20, interval '1 day');", "")),
 ]
 
 

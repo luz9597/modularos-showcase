@@ -7,6 +7,7 @@ import { adminClient, bookingRpc, json, rpc, RpcError, userClient } from "../_sh
 import { buildPayload, parseWebhook } from "../_shared/whatsapp.ts";
 import { type ModelProvider, runBookingTurn, simulatedModel, type TurnTrace } from "../_shared/booking.ts";
 import { runScenario, SCENARIO_IDS, type SendInput } from "../_shared/scenarios.ts";
+import { liveModel } from "../_shared/openai.ts";
 
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "*").split(",").map((s) => s.trim());
 
@@ -20,7 +21,10 @@ const request = z.discriminatedUnion("kind", [
     text: z.string().max(1000).optional(),
     reply: z.object({ id: z.string().max(200), title: z.string().max(40) }).optional(),
     wamid: z.string().regex(/^[A-Za-z0-9._:-]{4,120}$/).optional(),
+    // Which model the visitor asked for. "live" is honoured only when configured and in budget.
+    model: z.enum(["simulated", "live"]).optional(),
   }),
+  z.object({ kind: z.literal("status") }),
   z.object({
     kind: z.literal("scenario"),
     scenario: z.enum(SCENARIO_IDS),
@@ -38,6 +42,16 @@ function cors(req: Request): Record<string, string> {
     Vary: "Origin",
   };
 }
+
+/** The live model, when this deployment has one configured. Never a default model name. */
+function configuredLiveModel(): ModelProvider | null {
+  const apiKey = Deno.env.get("OPENAI_API_KEY");
+  const model = Deno.env.get("OPENAI_MODEL");
+  if (Deno.env.get("LIVE_AI_ENABLED") !== "true" || !apiKey || !model) return null;
+  return liveModel({ apiKey, model });
+}
+
+type ModelNote = "live_not_configured" | "live_budget_exhausted" | null;
 
 function randomCustomer(): string {
   const n = crypto.getRandomValues(new Uint32Array(2));
@@ -59,12 +73,21 @@ Deno.serve(async (req) => {
     return json({ error: "invalid request" }, 400, headers);
   }
 
+  if (input.kind === "status") {
+    const live = configuredLiveModel();
+    return json({ live_available: live !== null, live_model: live?.model ?? null }, 200, headers);
+  }
+
   const user = userClient(authorization);
   const admin = adminClient();
   const booking = bookingRpc(admin);
 
   // One customer message through parser, routing and (if routed) the booking turn.
-  const send = async (phoneNumberId: string, from: string, msg: SendInput & { profileName?: string }) => {
+  const send = async (
+    phoneNumberId: string,
+    from: string,
+    msg: SendInput & { profileName?: string; wantLive?: boolean },
+  ) => {
     const payload = buildPayload({
       phoneNumberId,
       from,
@@ -79,11 +102,19 @@ Deno.serve(async (req) => {
       user, "simulate_inbound", { p_msg: parsed.messages[0] },
     );
     let trace: TurnTrace | undefined;
+    let modelNote: ModelNote = null;
     if (routing.decision === "routed" && routing.message_id) {
-      const provider: ModelProvider = msg.provider ?? simulatedModel;
+      let provider: ModelProvider = msg.provider ?? simulatedModel;
+      if (!msg.provider && msg.wantLive) {
+        const live = configuredLiveModel();
+        if (!live) modelNote = "live_not_configured";
+        else if (!(await rpc<boolean>(admin, "claim_live_ai_call", { p_message_id: routing.message_id }))) {
+          modelNote = "live_budget_exhausted";
+        } else provider = live;
+      }
       trace = await runBookingTurn(booking, routing.message_id, provider, { afterPrepare: msg.afterPrepare });
     }
-    return { ...routing, payload, normalized: parsed.messages[0], booking: trace };
+    return { ...routing, payload, normalized: parsed.messages[0], booking: trace, model_note: modelNote };
   };
 
   try {
@@ -93,6 +124,7 @@ Deno.serve(async (req) => {
         reply: input.reply,
         wamid: input.wamid,
         profileName: input.profile_name,
+        wantLive: input.model === "live",
       });
       return json(result, 200, headers);
     }

@@ -26,6 +26,8 @@ export interface MessageRequest {
   reply?: { id: string; title: string };
   wamid?: string;
   profile_name?: string;
+  /** "live" is honoured only when the deployment has a live model and budget left. */
+  model?: "simulated" | "live";
 }
 
 export interface MessageResult {
@@ -37,6 +39,8 @@ export interface MessageResult {
   payload: unknown;
   normalized: NormalizedMessage;
   booking?: TurnTrace;
+  /** Why a live request was answered by the simulated model, if it was. */
+  model_note?: "live_not_configured" | "live_budget_exhausted" | null;
 }
 
 export interface ScenarioResult {
@@ -135,6 +139,14 @@ export async function runScenario(
 ): Promise<ScenarioResult> {
   const data = await invoke(supabase, { kind: "scenario", scenario, tenant_slug: tenantSlug });
   return scenarioResult.parse(data) as unknown as ScenarioResult;
+}
+
+const liveStatus = z.object({ live_available: z.boolean(), live_model: z.string().nullable() });
+export type LiveModelStatus = z.infer<typeof liveStatus>;
+
+/** Whether this deployment has a live model configured. Never assumed. */
+export async function liveModelStatus(supabase: SupabaseClient): Promise<LiveModelStatus> {
+  return liveStatus.parse(await invoke(supabase, { kind: "status" }));
 }
 
 /** The number the simulator offers as "not registered". No channel uses it. */

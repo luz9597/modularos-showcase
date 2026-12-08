@@ -73,6 +73,7 @@ export const CAPABILITIES: CapabilityInfo[] = [
       { name: "public.booking_refresh_turn", note: "fresh state for the single retry" },
       { name: "public.booking_apply_decision", note: "validates the model output and acts" },
       { name: "public.claim_outbound", note: "the linearization point before sending" },
+      { name: "public.claim_live_ai_call", note: "daily live model budget per sandbox; false means the simulated model answers" },
       { name: "public.mark_outbound_submitted", note: "records the provider message id" },
       { name: "public.record_rejection", note: "takes the same lock as the claim" },
       { name: "public.withdraw_slot", note: "staff action, checks membership first" },
