@@ -38,4 +38,3 @@ After a DB reset run `scripts/upload-demo-assets.sh`. The lab_runner password co
 - TypeScript strict. zod at every boundary.
 - SQL: `search_path = ''` in definer functions, custom SQLSTATE codes `MO0xx`, composite FKs on `(tenant_id, id)`.
 - Commits: small, message says what and why. No AI attribution lines.
-- Log real working time in `docs/WORKLOG.md` with start and end timestamps.

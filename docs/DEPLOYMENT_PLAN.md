@@ -40,7 +40,7 @@ The Supabase service role (or secret) key is available to Edge Functions from th
 5. Schedule `pg_cron` jobs: sandbox cleanup hourly, gallery reminders hourly.
 6. Import the repository in Vercel, set the two public variables, deploy.
 7. Smoke test: start demo, run all AI Safety scenarios, open a gallery on a phone, check the evidence page.
-8. Record the deployed URL, commit and date in WORKLOG.
+8. Record the deployed URL, commit and date in the release notes.
 
 ## CI
 

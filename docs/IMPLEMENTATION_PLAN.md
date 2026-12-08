@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: plan (Phase 0). Estimates are planning targets in engineering hours, not commitments. Actual time goes in [WORKLOG.md](WORKLOG.md).
+Status: plan (Phase 0). Estimates are planning targets in engineering hours, not commitments.
 
 ## Phases
 
@@ -32,7 +32,7 @@ Recommended first send point: after P1 and P2 (16 h). Those two answer the booki
 
 | Agent | Owns (write access) | Reads |
 |---|---|---|
-| Lead (main session) | `docs/`, `CLAUDE.md`, merges, WORKLOG | everything |
+| Lead (main session) | `docs/`, `CLAUDE.md`, merges | everything |
 | Database | `supabase/migrations/`, `supabase/seed.sql`, `supabase/tests/database/` | docs |
 | Backend | `supabase/functions/`, `src/capabilities/*/server/`, `src/lib/` | migrations, generated types |
 | Frontend | `src/app/`, `src/components/`, `src/capabilities/*/ui/`, styles | generated types, server signatures |

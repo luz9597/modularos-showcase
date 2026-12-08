@@ -76,7 +76,6 @@ pnpm evidence               # runs all of the above and writes evidence/latest.j
 - [Test strategy](docs/TEST_STRATEGY.md)
 - [Deployment plan](docs/DEPLOYMENT_PLAN.md)
 - [Decisions](docs/DECISIONS.md), including the bugs the tests caught and how they were fixed
-- [Work log](docs/WORKLOG.md), real wall-clock time
 
 ## Stack
 
