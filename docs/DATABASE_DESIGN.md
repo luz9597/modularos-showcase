@@ -8,7 +8,7 @@ Status: design only (Phase 0). Table and function names are the contract the age
 - Every tenant-scoped table has `tenant_id uuid not null`, `unique (tenant_id, id)`, RLS enabled, and composite FKs `(tenant_id, parent_id)` to its parents.
 - Timestamps are `timestamptz`. Every tenant has an IANA `timezone`; local times are rendered from it, never stored as local strings.
 - Append-only tables reject `UPDATE`, `DELETE` and `TRUNCATE` with a trigger raising a custom SQLSTATE.
-- Custom error codes: `MO001` append-only violation, `MO002` cross-tenant reference, `MO003` rejected slot, `MO004` slot unavailable, `MO005` stale state version, `MO006` immutable version, `MO007` interview locked, `MO008` selection limit, `MO009` gallery expired or confirmed, `MO010` sandbox quota.
+- Custom error codes: `MO001` append-only violation, `MO002` cross-tenant reference, `MO003` rejected slot, `MO004` slot unavailable, `MO005` stale state version, `MO006` immutable version, `MO007` interview locked, `MO008` selection limit, `MO009` gallery expired or confirmed, `MO010` sandbox quota or rate limit, `MO011` model output failed the schema (recorded in validation, not raised).
 
 ## Tenancy
 

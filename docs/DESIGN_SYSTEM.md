@@ -22,8 +22,8 @@ Status: specification (Phase 0). Tokens become Tailwind v4 `@theme` variables an
 | `fg` | oklch(0.22 0.01 250) | oklch(0.94 0.004 250) | primary text |
 | `fg-muted` | oklch(0.50 0.01 250) | oklch(0.70 0.008 250) | secondary text (AA on bg and surface) |
 | `accent` | oklch(0.52 0.14 255) | oklch(0.70 0.13 255) | primary actions, focus ring, links |
-| `success` | oklch(0.55 0.13 150) | oklch(0.72 0.14 150) | allowed, delivered |
-| `warning` | oklch(0.68 0.14 75) | oklch(0.80 0.13 80) | stale, expiring |
+| `success` | oklch(0.50 0.13 150) | oklch(0.72 0.14 150) | allowed, delivered |
+| `warning` | oklch(0.55 0.13 70) | oklch(0.80 0.13 80) | stale, expiring (light value darkened: the first one measured 2.82:1) |
 | `danger` | oklch(0.55 0.19 25) | oklch(0.70 0.17 25) | destructive actions only |
 | `blocked` | oklch(0.45 0.08 300) | oklch(0.72 0.09 300) | "blocked by guard", distinct from error |
 
@@ -31,7 +31,7 @@ Status: specification (Phase 0). Tokens become Tailwind v4 `@theme` variables an
 
 Tenant brand colour appears only in the workspace avatar, the gallery header and the chat bubble of that tenant's outbound messages.
 
-Every pairing is checked for WCAG 2.2 AA (4.5:1 text, 3:1 UI and large text) in both themes before use.
+Every pairing is checked for WCAG 2.2 AA (4.5:1 text, 3:1 UI and large text) in both themes before use. Status words are set in `fg`; status hues colour icons and borders only.
 
 ### Typography
 

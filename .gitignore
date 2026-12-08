@@ -1,10 +1,30 @@
-.env
-.env.local
-.env*.local
+# dependencies
+/node_modules
+.pnpm-debug.log*
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# env files
+.env*
+!.env.example
 supabase/functions/.env
-node_modules/
-.next/
-coverage/
-playwright-report/
-test-results/
+
+# supabase
 supabase/.temp/
+supabase/.branches/
+
+# tests
+/coverage
+/playwright-report/
+/test-results/
+/blob-report/
+
+# misc
+.DS_Store
+*.pem

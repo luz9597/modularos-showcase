@@ -1,0 +1,43 @@
+-- Structural guarantees: RLS everywhere, least privilege, pinned search_path.
+begin;
+select plan(7);
+
+select is_empty(
+  $$ select table_name from public.rls_coverage() where not rls_enabled or policy_count = 0 $$,
+  'every public table has RLS enabled and at least one policy');
+
+select is_empty(
+  $$ select table_name, privilege_type from information_schema.role_table_grants
+     where grantee = 'anon' and table_schema in ('public', 'private') $$,
+  'anon has no table privileges');
+
+select is_empty(
+  $$ select table_name, privilege_type from information_schema.role_table_grants
+     where grantee = 'authenticated' and table_schema = 'public' and privilege_type <> 'SELECT' $$,
+  'authenticated can only SELECT tables; every write goes through a function');
+
+select is_empty(
+  $$ select table_name from information_schema.role_table_grants
+     where grantee in ('authenticated', 'service_role') and table_schema = 'private' $$,
+  'no client role can touch the private schema');
+
+select is_empty(
+  $$ select n.nspname || '.' || p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname in ('public', 'app') and has_function_privilege('anon', p.oid, 'execute') $$,
+  'anon cannot execute any public or app function');
+
+select is_empty(
+  $$ select n.nspname || '.' || p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname in ('public', 'app') and p.prosecdef
+       and not ('search_path=""' = any (coalesce(p.proconfig, '{}'))) $$,
+  'every SECURITY DEFINER function pins an empty search_path');
+
+select set_eq(
+  $$ select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
+       and p.proname not like '\_%' $$,
+  array['simulate_inbound', 'provision_sandbox', 'reset_sandbox', 'rls_coverage', 'withdraw_slot'],
+  'authenticated can call exactly the documented public functions');
+
+select * from finish();
+rollback;

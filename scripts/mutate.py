@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Mutation check: disable one guard at a time and require the pgTAP suite to fail.
+
+A guard whose removal leaves the suite green is either untested or redundant.
+Restores the database with `supabase db reset` after each mutation.
+"""
+import os, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DB = os.environ.get("DB_URL", "postgresql://postgres:postgres@127.0.0.1:24522/postgres")
+
+
+def psql(sql):
+    return subprocess.run(["psql", DB, "-X", "-qAt", "-v", "ON_ERROR_STOP=1", "-c", sql],
+                          capture_output=True, text=True, check=True).stdout
+
+
+def patch_function(signature, old, new):
+    """Rewrites a function body; fails loudly if the text to change is not there."""
+    src = psql(f"select pg_get_functiondef('{signature}'::regprocedure)")
+    if old not in src:
+        raise SystemExit(f"mutation text not found in {signature}: {old[:60]!r}")
+    return src.replace(old, new, 1)
+
+
+MUTATIONS = [
+    ("tenants readable by everyone",
+     lambda: "drop policy tenants_select_member on public.tenants;"
+             "create policy m on public.tenants for select to authenticated using (true);"),
+    ("routing events visible sandbox-wide (the leak fixed on day 1)",
+     lambda: "drop policy routing_events_select_member on public.routing_events;"
+             "create policy m on public.routing_events for select to authenticated "
+             "using (sandbox_id = (select app.current_sandbox()));"),
+    ("no composite FK from conversations to contacts",
+     lambda: "alter table public.conversations drop constraint conversations_tenant_id_contact_id_fkey;"),
+    ("unknown destination falls back to any channel",
+     lambda: patch_function("app.ingest_inbound(uuid,text,jsonb)",
+                            "where c.sandbox_id = p_sandbox_id and c.phone_number_id = v_phone;",
+                            "where c.sandbox_id = p_sandbox_id and (c.phone_number_id = v_phone or true) limit 1;")),
+    ("no dedup key on provider message id",
+     lambda: "alter table public.messages drop constraint messages_channel_id_provider_message_id_key;"
+             "create unique index m on public.messages (channel_id, provider_message_id, id);"),
+    ("rejected slots not filtered from candidates",
+     lambda: patch_function("app.eligible_slots(public.booking_requests)",
+                            "where r.booking_request_id = p_request.id and r.slot_id = s.id)",
+                            "where false)")),
+    ("apply_decision skips the rejected-slot check",
+     lambda: patch_function("public.booking_apply_decision(uuid,integer,integer,text,text,jsonb,jsonb)",
+                            "if exists (select 1 from public.booking_rejections r\n                 where r.booking_request_id = v_req.id and r.slot_id = v_slot.id) then",
+                            "if false then")),
+    ("apply_decision skips the tenant check on slot codes",
+     lambda: patch_function("public.booking_apply_decision(uuid,integer,integer,text,text,jsonb,jsonb)",
+                            "where tenant_id = v_req.tenant_id and code = v_code for share;",
+                            "where code = v_code limit 1 for share;")),
+    ("apply_decision skips the state version check",
+     lambda: patch_function("public.booking_apply_decision(uuid,integer,integer,text,text,jsonb,jsonb)",
+                            "if v_req.state_version <> p_expected_version or",
+                            "if false and")),
+    ("offer trigger removed",
+     lambda: "drop trigger booking_offers_respect_rejections on public.booking_offers;"),
+    ("claim does not re-check rejections",
+     lambda: patch_function("public.claim_outbound(uuid)",
+                            "if exists (select 1 from public.booking_rejections r\n               where r.booking_request_id = v_offer.booking_request_id and r.slot_id = v_offer.slot_id) then",
+                            "if false then")),
+    ("claim does not re-check slot availability",
+     lambda: patch_function("public.claim_outbound(uuid)",
+                            "elsif v_slot.status <> 'open' or v_slot.starts_at <= now() then",
+                            "elsif false then")),
+    ("rejections not append-only",
+     lambda: "drop trigger booking_rejections_append_only on public.booking_rejections;"),
+    ("model text could become the outbound body",
+     lambda: patch_function("app.queue_outbound(public.booking_requests,text,public.slots,uuid,boolean)",
+                            "app.render(p_request.tenant_id, p_template, p_slot),",
+                            "app.render(p_request.tenant_id, p_template, p_slot) || ' Free upgrade if you book now!',")),
+]
+
+
+def reset():
+    subprocess.run(["npx", "--yes", "supabase@3.5.0", "db", "reset"], cwd=ROOT, capture_output=True, check=True)
+
+
+def main():
+    survived = []
+    for name, make in MUTATIONS:
+        psql(make())
+        res = subprocess.run([os.path.join(ROOT, "scripts/test-db.sh")], cwd=ROOT, capture_output=True, text=True)
+        killed = res.returncode != 0
+        failing = [l for l in res.stdout.splitlines() if l.startswith("not ok") or "ERROR" in l][:2]
+        print(f"{'KILLED ' if killed else 'SURVIVED'} {name}")
+        for l in failing:
+            print(f"         {l}")
+        if not killed:
+            survived.append(name)
+        reset()
+    print(f"\n{len(MUTATIONS) - len(survived)}/{len(MUTATIONS)} mutations caught")
+    sys.exit(1 if survived else 0)
+
+
+if __name__ == "__main__":
+    main()

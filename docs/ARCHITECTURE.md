@@ -112,7 +112,7 @@ src/
   app/
     page.tsx                       landing, start demo
     w/[tenant]/(overview|messages|bookings|recruitment|gallery|settings)/
-    lab/(isolation|ai-safety|integrity|reuse|evidence|architecture)/
+    w/[tenant]/lab/(isolation|ai-safety|integrity|reuse|evidence|architecture)/   inside the shell, scoped to the current business
     g/[token]/                     public gallery (no app shell)
   capabilities/<name>/{server,ui,schema.ts}
   components/ui/                   shadcn/ui primitives
