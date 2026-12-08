@@ -59,23 +59,18 @@ export function emptyForm(rows: FingerprintRow[], timezone: string): DefinitionF
 
 /**
  * A neutral example business that is not one of the seeded ones. Slug and number are
- * chosen to be free in the rows that were read.
+ * chosen to be free in the rows that were read; the time zone is the current workspace's,
+ * like the empty form.
  */
-export function exampleForm(
-  rows: FingerprintRow[],
-  timezones: string[],
-  fallbackTimezone: string,
-  catalog: string[],
-): DefinitionForm {
+export function exampleForm(rows: FingerprintRow[], timezone: string, catalog: string[]): DefinitionForm {
   const name = "Linden Physiotherapy";
   const wanted = ["messaging", "booking"].filter((key) => catalog.includes(key));
   return {
-    ...emptyForm(rows, fallbackTimezone),
+    ...emptyForm(rows, timezone),
     name,
     slug: freeSlug(slugify(name), rows.map((row) => row.slug)),
     slugEdited: true,
     industry: "Physiotherapy clinic",
-    timezone: timezones.includes("Europe/Berlin") ? "Europe/Berlin" : fallbackTimezone,
     color: "#5a4fcf",
     initials: initialsOf(name),
     initialsEdited: false,
