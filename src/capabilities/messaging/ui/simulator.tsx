@@ -32,7 +32,7 @@ function randomCustomer() {
 }
 
 const fieldClass =
-  "h-11 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 md:h-9";
+  "h-11 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring md:h-9";
 
 interface Exchange {
   request: MessageRequest;

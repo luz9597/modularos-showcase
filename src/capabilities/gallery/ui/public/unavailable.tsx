@@ -37,7 +37,7 @@ export function GalleryLoadError({ retryHref }: { retryHref: string }) {
       </p>
       <a
         href={retryHref}
-        className="inline-flex h-11 items-center self-start rounded-lg border bg-card px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="inline-flex h-11 items-center self-start rounded-lg border bg-card px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         Try again
       </a>

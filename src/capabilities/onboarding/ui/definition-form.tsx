@@ -10,7 +10,7 @@ import type { DefinitionForm } from "../definition";
 import type { Capability } from "../schema";
 
 const field =
-  "w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 aria-invalid:border-destructive disabled:opacity-50";
+  "w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring aria-invalid:border-destructive disabled:opacity-50";
 export const inputClass = cn(field, "h-11 md:h-9");
 
 type Issues = z.core.$ZodIssue[];
