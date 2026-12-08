@@ -10,8 +10,8 @@
  * Raw tokens use the --mo-* prefix so they never collide with shadcn names
  * (shadcn's `accent` is a hover surface; the design `accent` maps to `primary`).
  * Contrast notes, checked with an OKLCH to sRGB conversion:
- *   light `success` is 4.38:1 on bg and `warning` is 2.82:1 on bg, so status
- *   words are always set in fg; status hues are used for icons and markers only.
+ *   light `success` and `warning` were darkened in DESIGN_SYSTEM.md to clear
+ *   4.5:1 on bg. Status words are still set in fg; hues mark icons and markers.
  */
 :root {
   --mo-bg: oklch(0.985 0.002 250);
@@ -22,8 +22,8 @@
   --mo-fg-muted: oklch(0.5 0.01 250);
   --mo-accent: oklch(0.52 0.14 255);
   --mo-accent-fg: oklch(0.99 0 0);
-  --mo-success: oklch(0.55 0.13 150);
-  --mo-warning: oklch(0.68 0.14 75);
+  --mo-success: oklch(0.5 0.13 150);
+  --mo-warning: oklch(0.55 0.13 70);
   --mo-danger: oklch(0.55 0.19 25);
   --mo-blocked: oklch(0.45 0.08 300);
 

@@ -12,7 +12,7 @@ export interface TraceStage {
   title: string;
   status: Status;
   /** Layer that enforced the outcome of this stage, when one did. */
-  layer?: EnforcingLayer;
+  layer?: EnforcingLayer | (string & {});
   description?: string;
   children?: ReactNode;
 }

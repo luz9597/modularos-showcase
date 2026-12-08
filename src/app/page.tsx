@@ -1,25 +1,16 @@
 import { ProductMark } from "@/components/shell/app-shell";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 
-import { startDemo } from "./actions";
-import { StartDemoButton } from "./start-demo-button";
+import { StartDemoForm } from "./start-demo-button";
 
-const CHECKS = [
+const AVAILABLE = [
   {
-    title: "Tenant isolation",
-    body: "Every business is a tenant. Row level security and composite keys keep rows apart, and the lab shows which layer refused each probe.",
+    title: "Routing simulator",
+    body: "Send a WhatsApp-shaped message to any of three business numbers, or to one that is not registered, and see how it was routed, deduplicated or refused.",
   },
   {
-    title: "Booking safety",
-    body: "Once a customer rejects a slot, the system never offers it again. The model only picks from filtered candidates and Postgres re-checks every offer.",
-  },
-  {
-    title: "Historical integrity",
-    body: "Published question versions are immutable, so past interviews keep the exact wording they used.",
-  },
-  {
-    title: "Reuse by configuration",
-    body: "The three businesses share one codebase. Their differences live in capability config, not in code that checks names.",
+    title: "AI Safety Lab",
+    body: "Eight scenarios try to make the booking assistant offer a slot it must not offer. Each run shows the model output, every database check and what the customer receives.",
   },
 ];
 
@@ -43,43 +34,31 @@ export default function LandingPage() {
             Independent engineering showcase
           </p>
           <h1 className="text-2xl font-semibold tracking-tight">
-            One platform, three synthetic businesses, guarantees you can check
-            yourself.
+            One platform shared by three synthetic businesses.
           </h1>
           <p className="max-w-prose text-base text-muted-foreground">
-            Start a private demo session without an account. You get your own
-            sandbox copy of the businesses, a WhatsApp simulator and an
-            Engineering Lab that runs the checks live and says where every
-            result came from.
+            Start a demo to get a private sandbox: your own copy of the
+            businesses, visible only to your session. No account needed. The
+            sandbox is deleted after 24 hours.
           </p>
-          <form action={startDemo} className="pt-2">
-            <StartDemoButton />
-          </form>
+          <StartDemoForm />
         </section>
 
-        <section
-          aria-labelledby="checks-heading"
-          className="flex flex-col gap-3"
-        >
-          <h2 id="checks-heading" className="text-sm font-semibold">
-            What you can verify
+        <section aria-labelledby="available-heading" className="flex flex-col gap-3">
+          <h2 id="available-heading" className="text-sm font-semibold">
+            What you can try today
           </h2>
           <ul className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
-            {CHECKS.map((check) => (
-              <li
-                key={check.title}
-                className="flex flex-col gap-1 bg-card px-4 py-3"
-              >
-                <span className="text-sm font-medium">{check.title}</span>
-                <span className="text-sm text-muted-foreground">
-                  {check.body}
-                </span>
+            {AVAILABLE.map((item) => (
+              <li key={item.title} className="flex flex-col gap-1 bg-card px-4 py-3">
+                <span className="text-sm font-medium">{item.title}</span>
+                <span className="text-sm text-muted-foreground">{item.body}</span>
               </li>
             ))}
           </ul>
           <p className="text-xs text-muted-foreground">
-            All businesses, people and messages in the demo are synthetic. No
-            real WhatsApp numbers or customers.
+            All businesses, people and messages are synthetic. No real WhatsApp
+            number is connected; outbound messages go to a simulated provider.
           </p>
         </section>
       </main>

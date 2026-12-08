@@ -25,6 +25,17 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 import { tenantBrandStyle } from "./brand";
@@ -42,13 +53,16 @@ function subscribeDesktop(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
+/** A Server Action is fine here. Resolve with `{ error }` to show a message; redirect on success. */
+export type ResetHandler = () => Promise<{ error: string } | undefined | void>;
+
 export interface AppShellProps {
   data: ShellData;
   /**
    * Called by the "Reset demo" button. The button is rendered only when this is
    * provided, so the shell never shows a control that does nothing.
    */
-  onReset?: () => void | Promise<void>;
+  onReset?: ResetHandler;
   children: ReactNode;
 }
 
@@ -206,24 +220,57 @@ export function AppShell({ data, onReset, children }: AppShellProps) {
   );
 }
 
-function ResetDemoButton({ onReset }: { onReset: () => void | Promise<void> }) {
+function ResetDemoButton({ onReset }: { onReset: ResetHandler }) {
+  const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
+
+  function confirm() {
+    startTransition(async () => {
+      const result = await onReset();
+      // On success the action redirects; a returned value is always an error.
+      if (result?.error) {
+        toast.error(result.error);
+        setOpen(false);
+      }
+    });
+  }
+
   return (
-    <Button
-      variant="outline"
-      disabled={pending}
-      onClick={() => startTransition(async () => onReset())}
-      aria-label="Reset demo"
-      className="size-11 px-0 md:h-8 md:w-auto md:px-2.5"
-    >
-      <RotateCcwIcon
-        aria-hidden
-        className={cn(pending && "motion-safe:animate-spin")}
-      />
-      <span className="hidden md:inline">
-        {pending ? "Resetting" : "Reset demo"}
-      </span>
-    </Button>
+    <Dialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          aria-label="Reset demo"
+          className="size-11 px-0 md:h-8 md:w-auto md:px-2.5"
+        >
+          <RotateCcwIcon aria-hidden />
+          <span className="hidden md:inline">Reset demo</span>
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Reset this demo?</DialogTitle>
+          <DialogDescription>
+            Your sandbox is deleted and rebuilt from the synthetic seed. Messages,
+            bookings and AI decisions you created are removed.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline" disabled={pending} className="h-11 md:h-8">
+              Cancel
+            </Button>
+          </DialogClose>
+          <Button onClick={confirm} disabled={pending} className="h-11 md:h-8">
+            <RotateCcwIcon
+              aria-hidden
+              className={cn(pending && "motion-safe:animate-spin")}
+            />
+            {pending ? "Resetting" : "Reset demo"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

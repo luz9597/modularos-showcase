@@ -10,6 +10,8 @@ export interface ChatMessage {
   time?: string;
   /** Short delivery note for outbound messages, for example "queued" or "submitted". */
   status?: string;
+  /** WhatsApp reply buttons attached to an outbound message. */
+  buttons?: { id: string; title: string }[];
 }
 
 /**
@@ -20,9 +22,17 @@ export function ChatPreview({
   messages,
   brandColor,
   label = "Conversation",
+  onButtonPress,
+  buttonsDisabled = false,
   className,
 }: {
   messages: ChatMessage[];
+  /**
+   * When given, reply buttons are real buttons that call this. Without it they are
+   * shown as plain labels, never as controls that do nothing.
+   */
+  onButtonPress?: (button: { id: string; title: string }) => void;
+  buttonsDisabled?: boolean;
   /** Overrides the brand colour inherited from the workspace shell. */
   brandColor?: string;
   label?: string;
@@ -56,6 +66,27 @@ export function ChatPreview({
                 {outbound ? "Business: " : "Customer: "}
               </span>
               {message.text}
+              {message.buttons?.length ? (
+                onButtonPress ? (
+                  <span className="mt-2 flex flex-wrap gap-1.5">
+                    {message.buttons.map((button) => (
+                      <button
+                        key={button.id}
+                        type="button"
+                        disabled={buttonsDisabled}
+                        onClick={() => onButtonPress(button)}
+                        className="inline-flex min-h-11 items-center rounded-lg border bg-card px-3 text-sm font-medium text-primary transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:min-h-8"
+                      >
+                        {button.title}
+                      </button>
+                    ))}
+                  </span>
+                ) : (
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    Reply buttons: {message.buttons.map((b) => b.title).join(" · ")}
+                  </span>
+                )
+              ) : null}
               {message.time || message.status ? (
                 <span className="mt-0.5 block text-right text-[0.6875rem] text-muted-foreground tabular">
                   {[message.status, message.time].filter(Boolean).join(" · ")}

@@ -9,9 +9,12 @@ export type EnforcingLayer =
 export interface CheckItem {
   name: string;
   result: CheckResult;
-  layer: EnforcingLayer;
+  /** One of the known layers; other strings from the database are shown as given. */
+  layer: EnforcingLayer | (string & {});
   /** Error code when refused, for example "MO012" or "23514". */
   code?: string;
+  /** Short extra context from the enforcing layer. */
+  detail?: string;
 }
 
 /** Named checks in the order they ran, each with its result, enforcing layer and error code. */
@@ -32,7 +35,14 @@ export function CheckList({
         >
           <StatusIcon status={item.result} className="mt-0.5 sm:mt-0" />
           <div className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-            <span className="text-sm sm:flex-1">{item.name}</span>
+            <span className="flex flex-col sm:flex-1">
+              <span className="text-sm">{item.name}</span>
+              {item.detail ? (
+                <span className="text-xs break-words text-muted-foreground">
+                  {item.detail}
+                </span>
+              ) : null}
+            </span>
             <span className="flex items-center gap-2">
               <LayerBadge layer={item.layer} />
               {item.code ? (
@@ -56,7 +66,7 @@ export function CheckList({
   );
 }
 
-export function LayerBadge({ layer }: { layer: EnforcingLayer }) {
+export function LayerBadge({ layer }: { layer: EnforcingLayer | (string & {}) }) {
   return (
     <span className="inline-flex h-5 items-center rounded-md border px-1.5 text-[0.6875rem] whitespace-nowrap text-muted-foreground">
       <span className="sr-only">Enforced by </span>

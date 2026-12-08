@@ -28,13 +28,13 @@ export function WorkspaceSwitcher({
         <Button
           variant="ghost"
           className="h-11 max-w-[14rem] min-w-0 shrink gap-2 px-2 md:h-8 lg:max-w-none"
-          aria-label={`Workspace: ${current.name}. Switch workspace`}
         >
           <WorkspaceAvatar workspace={current} />
           <span className="truncate font-medium">{current.name}</span>
           <span className="hidden truncate text-xs font-normal text-muted-foreground lg:inline">
             {current.industry}
           </span>
+          <span className="sr-only">, switch workspace</span>
           <ChevronsUpDownIcon aria-hidden className="text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
