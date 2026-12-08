@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 export type Source =
   | "run-now"
   | "recorded-ci"
+  | "recorded-local"
   | "explanation"
   | "simulated-model"
   | "live-model"
@@ -24,7 +25,12 @@ const SOURCES: Record<
 > = {
   "run-now": { label: "Run now", icon: CirclePlayIcon, tone: "text-primary" },
   "recorded-ci": {
-    label: "Recorded CI report",
+    label: "Recorded CI run",
+    icon: FileClockIcon,
+    tone: "text-muted-foreground",
+  },
+  "recorded-local": {
+    label: "Recorded local run",
     icon: FileClockIcon,
     tone: "text-muted-foreground",
   },
