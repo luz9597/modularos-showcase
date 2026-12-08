@@ -118,12 +118,12 @@ States: idle (scenario description and "Run"), running (stages fill in order, sk
 Goal: a client on a phone finds, chooses and downloads their photos without help.
 
 - **No app shell.** Studio name and brand colour in a slim header, client first name, and an expiry line: "Available until Friday 18 December" plus "6 days left" (warning colour under 48 h).
-- **Grid.** Uniform 4:5 tiles with `object-fit: cover`: 2 columns at 320 to 479px, 3 at 480 to 767px, 4 at 768 to 1279px, 5 at 1280px and up. 4px gaps on mobile, 8px above. Lazy loading with blurred placeholders, fixed aspect boxes so nothing shifts.
+- **Grid.** Uniform 4:5 tiles with `object-fit: cover`: 2 columns at 320 to 479px, 3 at 480 to 767px, 4 at 768 to 1279px, 5 at 1280px and up. 4px gaps on mobile, 8px above. Lazy loading with plain muted placeholders (no low-resolution previews exist), fixed aspect boxes so nothing shifts.
 - **Selection.** A check button on each tile (44px target). Sticky bottom bar: "4 of 10 selected" and "Review". At the limit, remaining tiles show a disabled check and the bar says "Limit reached. Remove one to choose another".
 - **Viewer.** Tap opens full screen: swipe and arrow keys to move, select toggle, download, close. Focus is trapped and returned to the tile on close. Escape closes.
 - **Confirm.** Review sheet with thumbnails, then a dialog: "Confirm 10 photos? You will not be able to change them." After confirming, selection controls disappear and a confirmed banner shows.
-- **Downloads.** Per photo in the viewer, and "Download all (ZIP, 7.2 MB)". Feedback says "Download started", never "saved".
-- **Expired.** A calm page with the studio's contact line. No photos, no signed URLs issued.
+- **Downloads.** Per photo in the viewer, and "Download all (ZIP, 24 photos)" (the API returns no byte sizes, so none is shown). Feedback says "Download started", never "saved".
+- **Expired.** The same neutral page as an invalid token, with a generic line to contact the studio that sent the link. Naming the studio would tell a prober the token exists, so it is left out (decided while building P3). No photos, no signed URLs issued.
 - **Invalid token.** The same neutral "This gallery is not available" page, so tokens cannot be probed.
 
 ## Responsive and accessibility checks
