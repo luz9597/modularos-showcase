@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { connection } from "next/server";
 
 import { GalleryAccessError, viewGallery } from "../access";
@@ -12,8 +13,11 @@ export type PublicGalleryLoad =
   /** The service failed. Says nothing about the token. */
   | { kind: "error" };
 
-/** First paint of /g/[token]: one call to gallery-access, signed URLs included. */
-export async function loadPublicGallery(token: string): Promise<PublicGalleryLoad> {
+/**
+ * First paint of /g/[token]: one call to gallery-access, signed URLs included. Cached per
+ * request, so the page title and the page body share that one call.
+ */
+export const loadPublicGallery = cache(async (token: string): Promise<PublicGalleryLoad> => {
   await connection();
   try {
     const view = await viewGallery(token);
@@ -24,4 +28,4 @@ export async function loadPublicGallery(token: string): Promise<PublicGalleryLoa
     }
     return { kind: "error" };
   }
-}
+});
