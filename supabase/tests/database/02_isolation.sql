@@ -49,7 +49,9 @@ begin
     'channels:tenant_id', 'contacts:tenant_id', 'conversations:tenant_id', 'messages:tenant_id',
     'slots:tenant_id', 'booking_requests:tenant_id', 'booking_rejections:tenant_id', 'booking_offers:tenant_id',
     'outbound_messages:tenant_id', 'appointments:tenant_id', 'booking_turns:tenant_id', 'ai_decisions:tenant_id',
-    'audit_events:tenant_id', 'routing_events:tenant_id'] loop
+    'audit_events:tenant_id', 'routing_events:tenant_id', 'candidates:tenant_id', 'questions:tenant_id',
+    'question_versions:tenant_id', 'interview_templates:tenant_id', 'template_items:tenant_id',
+    'interviews:tenant_id', 'interview_questions:tenant_id', 'interview_answers:tenant_id'] loop
     return query execute format('select %L::text, count(*) from public.%I where %I = any ($1)',
       split_part(t, ':', 1), split_part(t, ':', 1), split_part(t, ':', 2)) using p_tenants;
   end loop;
@@ -65,6 +67,8 @@ insert into ids select 'sb_a', pg_temp.new_visitor(v) from ids where k = 'user_a
 insert into ids select 'sb_b', pg_temp.new_visitor(v) from ids where k = 'user_b';
 insert into ids select 'forma_a', pg_temp.populate(v, 'wamid.a') from ids where k = 'user_a';
 insert into ids select 'forma_b', pg_temp.populate(v, 'wamid.b') from ids where k = 'user_b';
+insert into ids select 'meridian_a', t.id from public.tenants t
+  where t.sandbox_id = (select v from ids where k = 'sb_a') and t.slug = 'meridian';
 insert into ids select 'aurora_a', t.id from public.tenants t
   where t.sandbox_id = (select v from ids where k = 'sb_a') and t.slug = 'aurora';
 insert into ids select 'persona_aurora_a', m.principal_id from public.memberships m
@@ -83,9 +87,9 @@ select is_empty(
   $$ select tbl from pg_temp.visible_rows(array(select id from tenants_b)) where n = 0 $$,
   'control: sandbox B has rows in every tenant table');
 select is_empty(
-  $$ select tbl from pg_temp.visible_rows(array[(select v from ids where k = 'forma_a')])
-     where n = 0 and tbl not in ('tenants') $$,
-  'control: Forma in sandbox A has rows in every tenant table');
+  $$ select tbl from pg_temp.visible_rows(array[(select v from ids where k = 'forma_a'), (select v from ids where k = 'meridian_a')])
+     where n = 0 $$,
+  'control: Forma and Meridian in sandbox A together have rows in every tenant table');
 
 -- Visitor A against sandbox B.
 select pg_temp.as_user((select v from ids where k = 'user_a'));
@@ -126,8 +130,9 @@ reset role;
 select pg_temp.as_user((select v from ids where k = 'persona_aurora_a'));
 set local role authenticated;
 select is_empty(
-  $$ select tbl, n from pg_temp.visible_rows(array[(select v from ids where k = 'forma_a')]) where n > 0 $$,
-  'Aurora staff see zero Forma rows in every tenant table');
+  $$ select tbl, n from pg_temp.visible_rows(array[(select v from ids where k = 'forma_a'), (select v from ids where k = 'meridian_a')])
+     where n > 0 $$,
+  'Aurora staff see zero Forma or Meridian rows in every tenant table');
 select is((select count(*)::int from public.tenants), 1, 'Aurora staff see only Aurora');
 select is_empty($$ select 1 from public.routing_events where tenant_id is null $$,
   'staff of one business do not see sandbox-level routing refusals');

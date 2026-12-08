@@ -36,7 +36,8 @@ select set_eq(
   $$ select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
        and p.proname not like '\_%' $$,
-  array['simulate_inbound', 'provision_sandbox', 'reset_sandbox', 'rls_coverage', 'withdraw_slot'],
+  array['simulate_inbound', 'provision_sandbox', 'reset_sandbox', 'rls_coverage', 'withdraw_slot',
+        'create_question', 'publish_question_version', 'start_interview', 'record_answer', 'complete_interview'],
   'authenticated can call exactly the documented public functions');
 
 select * from finish();
