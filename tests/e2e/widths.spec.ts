@@ -78,11 +78,18 @@ async function walk(p: Page, name: string, sizes = PORTRAIT) {
   }
 }
 
-async function open(p: Page, path: string) {
+/** Document title per page visited, checked for uniqueness at the end. */
+const titles = new Map<string, string>();
+
+async function open(p: Page, path: string, name = path) {
   await p.setViewportSize(PORTRAIT[6]);
   await p.goto(path);
   await p.waitForLoadState("networkidle");
-  await expect(p.getByRole("heading", { level: 1 }).first()).toBeVisible();
+  // One h1 per page, and a descriptive title that is not just the product name.
+  await expect(p.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(p).toHaveTitle(/\S/);
+  titles.set(name, await p.title());
 }
 
 /** Workspaces from the switcher: capabilities decide where each page has content. */
@@ -150,17 +157,17 @@ test.afterAll(async () => {
 });
 
 test("landing", async () => {
-  await open(page, "/");
+  await open(page, "/", "landing");
   await walk(page, "landing");
 });
 
 test("overview", async () => {
-  await open(page, urls.base);
+  await open(page, urls.base, "overview");
   await walk(page, "overview");
 });
 
 test("messages, after one send", async () => {
-  await open(page, `${urls.base}/messages`);
+  await open(page, `${urls.base}/messages`, "messages");
   const send = page.getByRole("button", { name: "Send", exact: true });
   await page.getByRole("textbox", { name: "Message", exact: true }).fill("Hi, can I book a time next week?");
   await send.click();
@@ -171,38 +178,38 @@ test("messages, after one send", async () => {
 });
 
 test("recruitment library", async () => {
-  await open(page, `${urls.recruitment}/recruitment`);
+  await open(page, `${urls.recruitment}/recruitment`, "recruitment-library");
   await walk(page, "recruitment-library");
 });
 
 test("recruitment interviews", async () => {
-  await open(page, `${urls.recruitment}/recruitment/interviews`);
+  await open(page, `${urls.recruitment}/recruitment/interviews`, "recruitment-interviews");
   await walk(page, "recruitment-interviews");
 });
 
 test("recruitment interview detail", async () => {
-  await open(page, urls.interview);
+  await open(page, urls.interview, "recruitment-interview");
   await walk(page, "recruitment-interview");
 });
 
 test("recruitment compare", async () => {
-  await open(page, urls.compare);
+  await open(page, urls.compare, "recruitment-compare");
   await walk(page, "recruitment-compare");
 });
 
 test("gallery admin", async () => {
-  await open(page, `${urls.gallery}/gallery`);
+  await open(page, `${urls.gallery}/gallery`, "gallery-admin");
   await walk(page, "gallery-admin");
 });
 
 test("settings", async () => {
-  await open(page, `${urls.base}/settings`);
+  await open(page, `${urls.base}/settings`, "settings");
   await walk(page, "settings");
 });
 
 test("lab: isolation, after a run", async () => {
   test.setTimeout(180_000);
-  await open(page, `${urls.base}/lab/isolation`);
+  await open(page, `${urls.base}/lab/isolation`, "lab-isolation");
   await page.getByRole("button", { name: "Run all probes" }).click();
   // Layout after a run either way: the results, or the request error panel.
   await expect(page.getByTestId("probe-summary").or(page.getByRole("alert"))).toBeVisible({ timeout: 60_000 });
@@ -211,7 +218,7 @@ test("lab: isolation, after a run", async () => {
 
 test("lab: AI safety, after scenario 2", async () => {
   test.setTimeout(180_000);
-  await open(page, `${urls.base}/lab/ai-safety`);
+  await open(page, `${urls.base}/lab/ai-safety`, "lab-ai-safety");
   await page.getByRole("button", { name: /^Run scenario 2:/ }).click();
   await expect(page.locator('li[data-scenario="model_reproposes_rejected"][data-state="done"]')).toHaveCount(1, {
     timeout: 60_000,
@@ -221,36 +228,46 @@ test("lab: AI safety, after scenario 2", async () => {
 
 test("lab: integrity", async () => {
   test.setTimeout(180_000);
-  await open(page, `${urls.recruitment}/lab/integrity`);
+  await open(page, `${urls.recruitment}/lab/integrity`, "lab-integrity");
   await walk(page, "lab-integrity");
 });
 
 test("lab: reuse, example filled", async () => {
-  await open(page, `${urls.base}/lab/reuse`);
+  await open(page, `${urls.base}/lab/reuse`, "lab-reuse");
   await page.getByRole("button", { name: "Fill example" }).click();
   await walk(page, "lab-reuse");
 });
 
 test("lab: evidence", async () => {
-  await open(page, `${urls.base}/lab/evidence`);
+  await open(page, `${urls.base}/lab/evidence`, "lab-evidence");
   await walk(page, "lab-evidence");
 });
 
 test("lab: architecture", async () => {
-  await open(page, `${urls.base}/lab/architecture`);
+  await open(page, `${urls.base}/lab/architecture`, "lab-architecture");
   await walk(page, "lab-architecture");
 });
 
 test("public gallery", async () => {
   test.setTimeout(180_000);
-  await open(page, urls.publicGallery);
+  await open(page, urls.publicGallery, "public-gallery");
   await expect(page.getByTestId("photo-tile").first()).toBeVisible();
+  await expect(page).toHaveTitle("Your photo gallery");
   await walk(page, "public-gallery");
   await walk(page, "public-gallery", LANDSCAPE);
 });
 
 test("public gallery unavailable", async () => {
-  await open(page, `/g/${"A".repeat(43)}`);
+  await open(page, `/g/${"A".repeat(43)}`, "public-unavailable");
   await expect(page.getByTestId("gallery-unavailable")).toBeVisible();
+  await expect(page).toHaveTitle("Gallery not available");
   await walk(page, "public-unavailable");
+});
+
+test("every page has its own title", async () => {
+  expect(titles.size, "pages visited").toBe(17);
+  const byTitle = new Map<string, string[]>();
+  for (const [name, title] of titles) byTitle.set(title, [...(byTitle.get(title) ?? []), name]);
+  const shared = [...byTitle].filter(([, names]) => names.length > 1);
+  expect(shared, JSON.stringify(Object.fromEntries(titles), null, 2)).toEqual([]);
 });
