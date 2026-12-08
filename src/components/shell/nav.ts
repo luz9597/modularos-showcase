@@ -53,6 +53,7 @@ export const NAV_SECTIONS: NavSectionDefinition[] = [
         label: "Messages",
         icon: MessagesSquareIcon,
         href: (s) => `/w/${s}/messages`,
+        requiresCapability: "messaging",
         built: true,
       },
       {
@@ -83,7 +84,7 @@ export const NAV_SECTIONS: NavSectionDefinition[] = [
         label: "Settings",
         icon: SettingsIcon,
         href: (s) => `/w/${s}/settings`,
-        built: false,
+        built: true,
       },
     ],
   },
@@ -117,7 +118,7 @@ export const NAV_SECTIONS: NavSectionDefinition[] = [
         label: "Reuse",
         icon: RecycleIcon,
         href: (s) => `/w/${s}/lab/reuse`,
-        built: false,
+        built: true,
       },
       {
         key: "evidence",

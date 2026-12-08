@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { RouteIcon } from "lucide-react";
+import { HistoryIcon, RouteIcon } from "lucide-react";
 
 import { decisionLabel } from "@/capabilities/booking/ui/labels";
+import { actionDetail, actionLabel, actorLabel } from "@/capabilities/tenancy/activity-labels";
+import { currentUserId, getRecentActivity } from "@/capabilities/tenancy/server/activity";
 import {
   getOverviewStats,
   getRecentRoutingEvents,
@@ -46,9 +48,11 @@ async function Overview({ params }: { params: Promise<{ tenant: string }> }) {
   const { tenant } = await params;
   const workspace = await getWorkspace(tenant);
   if (!workspace) notFound();
-  const [stats, events] = await Promise.all([
+  const [stats, events, activity, userId] = await Promise.all([
     getOverviewStats(workspace.id),
     getRecentRoutingEvents(workspace.id),
+    getRecentActivity(workspace.id),
+    currentUserId(),
   ]);
 
   return (
@@ -64,6 +68,51 @@ async function Overview({ params }: { params: Promise<{ tenant: string }> }) {
           <StatTile label="Open slots, next 7 days" value={stats.openSlotsNext7Days} source={SOURCE} />
           <StatTile label="AI decisions blocked by a guard" value={stats.blockedDecisions} source={SOURCE} />
         </div>
+      </section>
+
+      <section aria-labelledby="activity-heading" className="flex flex-col gap-3">
+        <h2 id="activity-heading" className="text-sm font-semibold">
+          Recent activity
+        </h2>
+        {activity.length === 0 ? (
+          <EmptyState
+            icon={HistoryIcon}
+            title="No activity recorded yet"
+            description="Changes made through the database functions of this business are recorded here."
+          />
+        ) : (
+          <ol className="divide-y rounded-xl border bg-card" aria-label="Audit events, newest first">
+            {activity.map((event) => {
+              const label = actionLabel(event.action);
+              const detail = actionDetail(event.action, event.data);
+              return (
+                <li
+                  key={event.id}
+                  data-action={event.action}
+                  className="grid grid-cols-1 gap-y-0.5 px-3 py-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-x-3"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="text-sm font-medium">
+                      {label ?? <code className="font-mono text-xs">{event.action}</code>}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      {actorLabel(event.actor, userId)}
+                      {detail ? ` · ${detail}` : ""}
+                      {label ? (
+                        <>
+                          {" · "}
+                          <code className="font-mono">{event.action}</code>
+                        </>
+                      ) : null}
+                    </span>
+                  </span>
+                  <span className="text-xs text-muted-foreground tabular">{formatTime(event.created_at)} UTC</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        <p className="text-xs text-muted-foreground">From audit_events in your sandbox, written by SQL functions only.</p>
       </section>
 
       <section aria-labelledby="events-heading" className="flex flex-col gap-3">
