@@ -95,3 +95,6 @@ A visitor's direct `UPDATE` of a question version is refused by table privileges
 
 ## D031 Real CC0 photographs, no identifiable faces
 The gallery uses 24 photographs released under CC0 on Wikimedia Commons (all Unsplash imports from its CC0 period), credited in `assets/LICENSES.md` with their source pages. CC0 clears copyright but not the consent of the people pictured, so frames with an identifiable face were left out: hands, silhouettes, flowers and autumn scenes suit a portrait studio without that problem. Images are cropped to 4:5, resized to 1200 x 1500 and saved as WebP with no original metadata. Each seeded photo carries a description as alt text (`20261209000100_demo_photo_alt.sql`).
+
+## D032 History rewritten once, before the first push
+Before anything was published, the history was rewritten to drop a private time log that had lived in `docs/` and to replace a personal commit email with the GitHub noreply address. The final tree did not change. Commit hashes did, so evidence reports committed before the rewrite name commits that no longer exist; the current `evidence/latest.json` names a commit in this history.
