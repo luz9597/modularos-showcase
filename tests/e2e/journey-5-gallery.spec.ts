@@ -85,7 +85,7 @@ test("journey 5: issue a link, select to the limit, confirm, download", async ({
   await expect(client.getByRole("heading", { level: 1, name: /^Hello / })).toBeVisible();
   await expect(client.getByTestId("expiry")).toContainText(/Available until \w+day \d+ \w+/);
   await expect(client.getByTestId("expiry")).toContainText(/\d+ days left/);
-  await expect(client.getByText("Demo gallery, synthetic images.")).toBeVisible();
+  await expect(client.getByText("Demo gallery. Photos are CC0, with no real client in them.")).toBeVisible();
   const count = client.getByTestId("selection-count");
   const hint = client.getByTestId("selection-hint");
   await expect(count).toHaveText("0 of 10 selected");
@@ -100,6 +100,8 @@ test("journey 5: issue a link, select to the limit, confirm, download", async ({
     await client.getByRole("button", { name: `Select photo ${n}`, exact: true }).click();
     await expect(count).toHaveText(`${n} of 10 selected`);
   }
+  // Selections go out one at a time; let this phone's land before the other device acts.
+  await expect(client.locator('button[aria-busy="true"]')).toHaveCount(0);
   // Another device takes the last place directly through the function.
   const view = await (await request.post(FN, { data: { action: "view", token } })).json();
   const last = view.photos[23];

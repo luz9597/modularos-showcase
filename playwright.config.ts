@@ -1,7 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3110);
-const baseURL = `http://localhost:${PORT}`;
+// E2E_BASE_URL points the journeys at a deployment (smoke test); no local server is started.
+const remote = process.env.E2E_BASE_URL;
+const baseURL = remote ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -26,10 +28,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
   ],
-  webServer: {
-    command: `pnpm dev -p ${PORT}`,
-    url: baseURL,
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: remote
+    ? undefined
+    : {
+        command: `pnpm dev -p ${PORT}`,
+        url: baseURL,
+        reuseExistingServer: true,
+        timeout: 120_000,
+      },
 });

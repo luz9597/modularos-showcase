@@ -372,7 +372,7 @@ export function ClientGallery({
 
         <footer className="mt-auto flex flex-col gap-1 px-3 pt-6 text-xs text-muted-foreground md:px-6">
           <p>Shared privately by {gallery.business.name}. Only people with this link can see these photos.</p>
-          <p>Demo gallery, synthetic images.</p>
+          <p>Demo gallery. Photos are CC0, with no real client in them.</p>
         </footer>
       </main>
 
