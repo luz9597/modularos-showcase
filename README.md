@@ -2,7 +2,9 @@
 
 One platform, three synthetic businesses, shared capabilities configured per business, and guarantees you can check yourself.
 
-**Status:** P1 to P6 are built and run locally. It is not deployed yet. Every number about tests in this repository comes from a recorded run in [`evidence/latest.json`](evidence/latest.json), which also names the commit it ran on.
+**Live demo:** https://modularos-showcase.vercel.app (no account needed; "Start demo" creates a private sandbox that is deleted after 24 hours). The booking assistant runs on the simulated model there; the live model is wired but not configured.
+
+Every number about tests in this repository comes from a recorded run in [`evidence/latest.json`](evidence/latest.json), which also names the commit it ran on, or from a CI run linked from the Actions tab.
 
 ## What it demonstrates
 

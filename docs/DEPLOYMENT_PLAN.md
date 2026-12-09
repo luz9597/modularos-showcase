@@ -1,6 +1,6 @@
 # Deployment Plan
 
-Status: nothing is deployed and no remote resources exist. `.github/workflows/ci.yml` is written but has never run, because the repository has not been pushed.
+Status (2026-12-09): deployed. App on Vercel (Hobby) at https://modularos-showcase.vercel.app; database, Auth, Storage and Edge Functions on a Supabase free project in eu-central-1. Live model not configured (`LIVE_AI_ENABLED=false`). Steps 1 to 7 below are done; the production smoke test ran the Playwright journeys against the deployment with `E2E_BASE_URL` (see Smoke test).
 
 ## Targets
 
@@ -42,9 +42,20 @@ The Supabase service role (or secret) key is available to Edge Functions from th
 7. Smoke test: start demo, run all AI Safety scenarios, open a gallery on a phone, check the evidence page.
 8. Record the deployed URL, commit and date in the release notes.
 
+## Smoke test
+
+```
+E2E_BASE_URL=https://modularos-showcase.vercel.app NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co \
+  pnpm exec playwright test --project=desktop-1440 tests/e2e/journey-*.spec.ts tests/e2e/recruitment.spec.ts tests/e2e/lab-architecture.spec.ts
+```
+
+Each journey starts its own demo sandbox, so it never touches another visitor's data. The first run on 2026-12-09 passed 16 of 17 on desktop; the gallery journey assumed local latency (selections are sent one at a time) and was fixed in the test, after which it passed 6 of 6 on the deployment at 375 and 1440. The fixture-only evidence test skips itself.
+
 ## CI
 
-`.github/workflows/ci.yml` starts a fresh local Supabase stack on the runner, generates run-scoped secrets (no repository secret is needed), runs typecheck, lint and the business-name check, then `pnpm evidence` with `EVIDENCE_SOURCE=ci` and the run URL, and uploads `evidence/latest.json`, the runner logs and Playwright traces as an artifact. Not yet run; the first push will be its first test.
+`.github/workflows/ci.yml` starts a fresh local Supabase stack on the runner, generates run-scoped secrets (no repository secret is needed), runs typecheck, lint and the business-name check, then `pnpm evidence` with `EVIDENCE_SOURCE=ci` and the run URL, and uploads `evidence/latest.json`, the runner logs and Playwright traces as an artifact. 
+
+First green run: https://github.com/luz9597/modularos-showcase/actions/runs/48338305123 on a647f7c (pgTAP 157, unit 44, integration 32, e2e 59 with 27 skipped, mutations 29, all passing on a fresh stack). Its `evidence/latest.json` is the one committed. Two earlier runs were cancelled by newer pushes; the first also showed that artifact upload refuses file names with a colon, fixed in the recorder.
 
 Planned, not written: a weekly scheduled job that pings the hosted project so the free tier does not pause.
 
