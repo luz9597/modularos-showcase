@@ -30,7 +30,7 @@ function run(cmd, args, env = {}) {
   const res = spawnSync(cmd, args, { cwd: ROOT, encoding: "utf8", env: { ...process.env, ...env }, maxBuffer: 64 << 20 });
   const out = `${res.stdout ?? ""}${res.stderr ?? ""}`;
   mkdirSync(join(ROOT, "evidence", "logs"), { recursive: true });
-  writeFileSync(join(ROOT, "evidence", "logs", `${basename(args.find((a) => !a.startsWith("-") && a !== "exec") ?? cmd).replace(/[^a-z0-9:._-]/gi, "_")}.log`), out);
+  writeFileSync(join(ROOT, "evidence", "logs", `${basename(args.find((a) => !a.startsWith("-") && a !== "exec") ?? cmd).replace(/[^a-z0-9._-]/gi, "-")}.log`), out);
   return { code: res.status, out, duration_ms: Date.now() - started };
 }
 
