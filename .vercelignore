@@ -1,0 +1,16 @@
+# Only what the Next.js build needs goes to Vercel. Local secrets never leave the machine.
+.env*
+!.env.example
+/supabase/*
+!/supabase/functions
+/supabase/functions/*
+!/supabase/functions/_shared
+/tests
+/test-results
+/playwright-report
+/evidence/logs
+/assets
+/scripts
+/.next
+/node_modules
+*.tsbuildinfo
